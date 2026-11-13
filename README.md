@@ -118,3 +118,5 @@ Incluye escaneo de certificados, llaves, configuración TLS/SSH/VPN y de servici
 No se ofrecen como funciones operativas PDF/Excel, auditoría IAM de nubes, HSM, timestamping confiable, actualizaciones automáticas, notificaciones Slack/email/Discord o un asistente LLM: las pantallas/stubs de 1.3 no implementaban esas capacidades. Esta entrega elimina tales promesas y no comunica éxito ficticio. La fecha firmada es una declaración del firmante, no una autoridad de tiempo.
 
 Vea [cierre de correcciones](docs/cierre-1.4.md), [seguridad](SECURITY.md), [arquitectura](docs/arquitectura.md) y [manual CLI](docs/manual-cli.md).
+
+Hello
