@@ -9,7 +9,7 @@
 - Panel web de la API con la marca: encabezado, emblema en `/panel/emblema.png` (con la misma política de contenido que el resto del panel), indicadores en el resumen, etiquetas de nivel y de estado, y modo oscuro.
 
 ### Experiencia en inglés
-- `README.en.md`: presentación, instalación, inicio rápido, idioma, glosario de identificadores, API, integraciones y mapa de la documentación en inglés; el README en español enlaza a ella.
+- `README.en.md`: presentación, instalación, inicio rápido, idioma, glosario de identificadores, API, integraciones y mapa de la documentación en inglés; el README en español enlaza a ella, y los paquetes de cada publicación (`.tar.gz`, `.zip`, `.deb` y `.rpm`) la incluyen junto al README en español.
 - Cada orden y opción tiene nombre en inglés (`scan`, `--output`, `--profile`, `--fail-on`, `--language`...). Con la interfaz en inglés la ayuda, el uso y los errores los muestran como principales; los nombres en español se siguen aceptando en cualquier idioma, y los ingleses también con la interfaz en español.
 - `--language` funciona como sinónimo de `--idioma` (antes se leía pero el analizador lo rechazaba).
 - Valores en inglés: `diagnose --fail-on critical|high|medium|low` y `trends --format text`; perfiles `eu-roadmap`, `uk-ncsc` y `template`.

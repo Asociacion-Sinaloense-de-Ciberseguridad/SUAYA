@@ -44,6 +44,7 @@ priority = "optional"
 assets = [
     ["target/release/suaya", "usr/bin/", "755"],
     ["../../README.md", "usr/share/doc/suaya/README.md", "644"],
+    ["../../README.en.md", "usr/share/doc/suaya/README.en.md", "644"],
     ["../../NOTICE", "usr/share/doc/suaya/NOTICE", "644"],
     ["../../empaquetado/generado/suaya.1", "usr/share/man/man1/suaya.1", "644"],
     ["../../empaquetado/generado/suaya.bash", "usr/share/bash-completion/completions/suaya", "644"],
@@ -56,6 +57,7 @@ assets = [
 assets = [
     { source = "target/release/suaya", dest = "/usr/bin/suaya", mode = "755" },
     { source = "README.md", dest = "/usr/share/doc/suaya/README.md", mode = "644", doc = true },
+    { source = "README.en.md", dest = "/usr/share/doc/suaya/README.en.md", mode = "644", doc = true },
     { source = "empaquetado/generado/suaya.1", dest = "/usr/share/man/man1/suaya.1", mode = "644", doc = true },
     { source = "empaquetado/generado/suaya.bash", dest = "/usr/share/bash-completion/completions/suaya", mode = "644" },
 ]
