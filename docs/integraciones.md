@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@<commit>
         with:
           persist-credentials: false
-      - uses: <organizacion>/suaya@<commit>   # v1.7.0
+      - uses: <organizacion>/suaya@<commit>   # v1.8.0
         with:
           rutas: "infra src"
           perfil: cnsa-2.0
@@ -45,7 +45,7 @@ Fije la acción por commit, como en el ejemplo. Las entradas llegan al script co
 ```yaml
 include:
   - project: "seguridad/suaya"
-    ref: "v1.7.0"
+    ref: "v1.8.0"
     file: "integraciones/gitlab/suaya.gitlab-ci.yml"
 
 variables:
@@ -61,7 +61,7 @@ Con el binario `suaya` instalado y en el `PATH`:
 ```yaml
 repos:
   - repo: https://<servidor>/<organizacion>/suaya
-    rev: v1.7.0
+    rev: v1.8.0
     hooks:
       - id: suaya             # rechaza criptografía insegura hoy (prioridad crítica)
       # - id: suaya-estricto  # también lo vulnerable a cómputo cuántico migrable hoy

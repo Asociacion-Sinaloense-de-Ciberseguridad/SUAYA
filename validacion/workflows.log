@@ -3,3 +3,4 @@
 action.yml YAML válido
 integraciones/gitlab/suaya.gitlab-ci.yml YAML válido
 .pre-commit-hooks.yaml YAML válido
+.trivyignore.yaml YAML válido

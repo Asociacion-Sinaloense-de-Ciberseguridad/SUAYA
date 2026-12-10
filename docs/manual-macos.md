@@ -1,6 +1,6 @@
-# Suaya en macOS · versión 1.7
+# Suaya en macOS · versión 1.8
 
-Esta guía cubre la aplicación de escritorio y el uso de la línea de órdenes en macOS. El uso general de Suaya está en el [manual de uso](manual-1.7.md) y la referencia de cada escáner en el [manual de la CLI](manual-cli.md).
+Esta guía cubre la aplicación de escritorio y el uso de la línea de órdenes en macOS. El uso general de Suaya está en el [manual de uso](manual-1.8.md) y la referencia de cada escáner en el [manual de la CLI](manual-cli.md).
 
 ## Requisitos
 
@@ -11,14 +11,14 @@ Esta guía cubre la aplicación de escritorio y el uso de la línea de órdenes 
 
 ### Aplicación
 
-1. Abra `build/SUAYA-1.7.0-macos-arm64.dmg`.
+1. Abra `build/SUAYA-1.8.0-macos-arm64.dmg`.
 2. Arrastre **SUAYA.app** a **Aplicaciones**.
 3. La app tiene firma local ad hoc, sin notarización: la primera vez, haga clic derecho sobre ella y elija **Abrir**.
 
 Para comprobar la integridad, compare el hash del DMG con `validacion/dmg.sha256` o con `SHA256SUMS`:
 
 ```sh
-shasum -a 256 build/SUAYA-1.7.0-macos-arm64.dmg
+shasum -a 256 build/SUAYA-1.8.0-macos-arm64.dmg
 ```
 
 La aplicación incluye su propio motor (`SUAYA.app/Contents/MacOS/suaya-engine`); no necesita la CLI instalada.
@@ -27,7 +27,7 @@ La aplicación incluye su propio motor (`SUAYA.app/Contents/MacOS/suaya-engine`)
 
 ```sh
 sudo cp bin/suaya bin/suaya-api /usr/local/bin/
-suaya --version     # suaya 1.7.0
+suaya --version     # suaya 1.8.0
 ```
 
 ### Desde la fuente
@@ -78,7 +78,7 @@ Los servicios se entregan al motor después de `--`, de modo que nada de lo escr
 
 ## La línea de órdenes en macOS
 
-Todo lo descrito en el [manual de uso](manual-1.7.md) funciona igual. Algunos usos propios de macOS:
+Todo lo descrito en el [manual de uso](manual-1.8.md) funciona igual. Algunos usos propios de macOS:
 
 ```sh
 # Certificados del llavero, con reporte HTML
@@ -149,6 +149,6 @@ La firma ad hoc sirve para uso local. Para distribuir la app a otras personas ha
 
 ## Más información
 
-- [Manual de uso 1.7](manual-1.7.md) y [manual de la CLI](manual-cli.md)
+- [Manual de uso 1.8](manual-1.8.md) y [manual de la CLI](manual-cli.md)
 - [Integraciones](integraciones.md): GitHub, GitLab, pre-commit y Prometheus
-- [Contrato de estabilidad](estabilidad.md), [hoja de ruta](hoja-de-ruta.md) y [cierre 1.7](cierre-1.7.md)
+- [Contrato de estabilidad](estabilidad.md), [hoja de ruta](hoja-de-ruta.md) y [cierre 1.8](cierre-1.8.md)

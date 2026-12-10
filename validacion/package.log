@@ -1,25 +1,63 @@
-    Finished `release` profile [optimized] target(s) in 0.09s
-/private/tmp/suaya-build-17/SUAYA.app/Contents/Info.plist: OK
-suaya 1.7.0
-/private/tmp/suaya-build-17/SUAYA.app/Contents/MacOS/SUAYA: Mach-O 64-bit executable arm64
-/private/tmp/suaya-build-17/SUAYA.app: replacing existing signature
-created: /private/tmp/suaya-build-17/SUAYA-1.7.0-macos-arm64.dmghdiutil: WARNING: 'hdiutil create -volname -format ...' is deprecated. Please use 'diskutil image create from/blank --volumeName --format ...' instead.
+   Compiling serde_json v1.0.157
+   Compiling suaya-core v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-core)
+   Compiling axum v0.8.9
+   Compiling suaya-escaneo v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-escaneo)
+   Compiling suaya-cbom v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-cbom)
+   Compiling suaya-red v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-red)
+   Compiling suaya-api v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-api)
+   Compiling suaya v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-cli)
+    Finished `release` profile [optimized] target(s) in 31.65s
+/private/tmp/suaya-build-18/SUAYA.app/Contents/Info.plist: OK
+suaya 1.8.0
+/private/tmp/suaya-build-18/SUAYA.app/Contents/MacOS/SUAYA: Mach-O 64-bit executable arm64
+/private/tmp/suaya-build-18/SUAYA.app: replacing existing signature
+created: /var/folders/z6/hdq3nkk12yjfqh4ksn87xfgc0000gn/T/tmp.zSo5K21Kuw/suaya-rw.dmghdiutil: WARNING: 'hdiutil create -volname -format ...' is deprecated. Please use 'diskutil image create from/blank --volumeName --format ...' instead.
+
+hdiutil: WARNING: 'hdiutil attach -nobrowse -mountpoint ...' is deprecated. Please use 'diskutil image attach --mountOptions nobrowse --mountPoint ...' instead.
+hdiutil: WARNING: 'hdiutil detach ...' is deprecated. Please use 'diskutil eject ...' instead.
+Preparando creación de imagen…
+Leyendo Protective Master Boot Record (MBR: 0)…
+   (CRC32 $A3FD64B6: Protective Master Boot Record (MBR: 0))
+Leyendo GPT Header (Primary GPT Header: 1)…
+   (CRC32 $AF052C78: GPT Header (Primary GPT Header: 1))
+Leyendo GPT Partition Data (Primary GPT Table: 2)…
+   (CRC32 $435FD28B: GPT Partition Data (Primary GPT Table: 2))
+Leyendo  (Apple_Free: 3)…
+   (CRC32 $00000000:  (Apple_Free: 3))
+Leyendo disk image (Apple_APFS: 4)…
+   (CRC32 $FC93CEA0: disk image (Apple_APFS: 4))
+Leyendo  (Apple_Free: 5)…
+   (CRC32 $00000000:  (Apple_Free: 5))
+Leyendo GPT Partition Data (Backup GPT Table: 6)…
+   (CRC32 $435FD28B: GPT Partition Data (Backup GPT Table: 6))
+Leyendo GPT Header (Backup GPT Header: 7)…
+   (CRC32 $DA4F5207: GPT Header (Backup GPT Header: 7))
+Agregando recursos…
+Tiempo transcurrido:  4.364s
+Tamaño del archivo: 5665716 bytes, Suma: CRC32 $73D122CB
+Sectores procesados: 41640, 20659 comprimidos
+Velocidad: 2.3M B/s
+Ahorro: 73.4%
+created: /private/tmp/suaya-build-18/SUAYA-1.8.0-macos-arm64.dmghdiutil: WARNING: 'hdiutil convert -format ...' is deprecated. Please use 'diskutil image create from --format ...' instead.
 
 Calculando suma de Protective Master Boot Record (MBR: 0)…
-Protective Master Boot Record (MBR: : verificado   CRC32 $6380F4B2
+Protective Master Boot Record (MBR: : verificado   CRC32 $A3FD64B6
 Calculando suma de GPT Header (Primary GPT Header: 1)…
-  GPT Header (Primary GPT Header: 1): verificado   CRC32 $7169AC76
+  GPT Header (Primary GPT Header: 1): verificado   CRC32 $AF052C78
 Calculando suma de GPT Partition Data (Primary GPT Table: 2)…
-GPT Partition Data (Primary GPT Tabl: verificado   CRC32 $3E242A7B
+GPT Partition Data (Primary GPT Tabl: verificado   CRC32 $435FD28B
 Calculando suma de  (Apple_Free: 3)…
                      (Apple_Free: 3): verificado   CRC32 $00000000
 Calculando suma de disk image (Apple_APFS: 4)…
-          disk image (Apple_APFS: 4): verificado   CRC32 $9A64D450
+          disk image (Apple_APFS: 4): verificado   CRC32 $FC93CEA0
 Calculando suma de  (Apple_Free: 5)…
                      (Apple_Free: 5): verificado   CRC32 $00000000
 Calculando suma de GPT Partition Data (Backup GPT Table: 6)…
-GPT Partition Data (Backup GPT Table: verificado   CRC32 $3E242A7B
+GPT Partition Data (Backup GPT Table: verificado   CRC32 $435FD28B
 Calculando suma de GPT Header (Backup GPT Header: 7)…
-   GPT Header (Backup GPT Header: 7): verificado   CRC32 $B6DAE46F
-verificado   CRC32 $BC3A3878
-hdiutil: verify: checksum of "/private/tmp/suaya-build-17/SUAYA-1.7.0-macos-arm64.dmg" is VALID
+   GPT Header (Backup GPT Header: 7): verificado   CRC32 $DA4F5207
+verificado   CRC32 $73D122CB
+hdiutil: verify: checksum of "/private/tmp/suaya-build-18/SUAYA-1.8.0-macos-arm64.dmg" is VALID
+codesign --verify --deep --strict SUAYA.app: válida
+codesign en la app montada desde el DMG: válida
+FinderInfo de la raíz del volumen: 00 00 00 00 00 00 00 00 04 00 

@@ -1,20 +1,22 @@
-# SUAYA 1.7.0
+# SUAYA
 
 [English](README.en.md) · **Español**
 
 > **Cuida lo que te protege.** Del inventario a la migración poscuántica.
 
+Versión publicada: **1.8.0** ([publicaciones](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), [registro de cambios](CHANGELOG.md)).
+
 Inventario criptográfico real, CBOM CycloneDX 1.7, evaluación poscuántica y firma híbrida ML-DSA-65 + Ed25519. Interfaz nativa macOS, CLI y API autenticada con SQLite.
 
 Suaya es un software abierto, gratuito y en español para generar un inventario criptográfico (CBOM, Cryptographic Bill of Materials). Su nombre viene del yoremnokki, la lengua del pueblo yoreme mayo de Sinaloa, y significa “cuidar, proteger”. Con él queremos reconocer las lenguas originarias de la región y dejar clara la vocación de la herramienta como guardiana de la infraestructura digital. Suaya revisa sistemas, aplicaciones, certificados, llaves, protocolos y bibliotecas para encontrar los algoritmos criptográficos que usa una organización. Con eso arma un inventario estructurado que muestra cuáles son vulnerables ante la computación cuántica y en qué orden conviene migrarlos a los estándares post-cuánticos NIST FIPS 203, 204 y 205. Su propósito es que instituciones públicas y privadas de México y Latinoamérica puedan hacer esta transición con soberanía tecnológica, criptoagilidad y sin depender de soluciones propietarias. Suaya es también la aportación de la Asociación Sinaloense de Ciberseguridad al Consejo Consultivo Quantum Safe México de la AIMX.
 
-La versión 1.7 amplía la cobertura (servicios declarados como datos, configuración del sistema, registro de Windows, nube e infraestructura como código, OpenPGP, almacenes Java, Secure Boot, LUKS, Active Directory, ejecutables, aplicaciones Java y Android, y el llavero de macOS), sondea IKEv2, DNS (DNSSEC, DKIM, CAA, TLSA) e identidad federada (OIDC y SAML), agrega el **contexto de la organización** (sistemas, desigualdad de Mosca y excepciones), **recetas de corrección**, SARIF, CSV, JSON Lines, tickets, inventario PCI DSS, tendencias, métricas para Prometheus, integraciones de CI, un panel web y el portugués. Detalle en el [registro de cambios](CHANGELOG.md), el [manual de la CLI](docs/manual-cli.md) y las [integraciones](docs/integraciones.md); validación y límites en el [cierre 1.7](docs/cierre-1.7.md). La 1.6 agregó el diagnóstico de conectividad e intercambio de llaves y certificados ([cierre 1.6](docs/cierre-1.6.md)). La 1.5 corrigió los cinco hallazgos de la auditoría 1.4 e incorpora límites, trazabilidad y gates adicionales. Consulte [cierre 1.5](docs/cierre-1.5.md) y [operación 1.5](docs/operacion-1.5.md) para cambios de compatibilidad y validación. Los informes 1.3/1.4 se conservan como antecedentes; no describen el estado actual.
+La versión 1.8 lleva la identidad visual de Suaya a la app de macOS, el panel web y el DMG, y funciona por completo en inglés: sigue el idioma del sistema y cada orden y opción tiene nombre en inglés ([README en inglés](README.en.md), [cierre 1.8](docs/cierre-1.8.md)). La 1.7 amplió la cobertura (servicios declarados como datos, configuración del sistema, registro de Windows, nube e infraestructura como código, OpenPGP, almacenes Java, Secure Boot, LUKS, Active Directory, ejecutables, aplicaciones Java y Android, y el llavero de macOS), sondea IKEv2, DNS (DNSSEC, DKIM, CAA, TLSA) e identidad federada (OIDC y SAML), agrega el **contexto de la organización** (sistemas, desigualdad de Mosca y excepciones), **recetas de corrección**, SARIF, CSV, JSON Lines, tickets, inventario PCI DSS, tendencias, métricas para Prometheus, integraciones de CI, un panel web y el portugués. Detalle en el [registro de cambios](CHANGELOG.md), el [manual de la CLI](docs/manual-cli.md) y las [integraciones](docs/integraciones.md); validación y límites en el [cierre 1.7](docs/cierre-1.7.md). La 1.6 agregó el diagnóstico de conectividad e intercambio de llaves y certificados ([cierre 1.6](docs/cierre-1.6.md)). La 1.5 corrigió los cinco hallazgos de la auditoría 1.4 e incorpora límites, trazabilidad y gates adicionales. Consulte [cierre 1.5](docs/cierre-1.5.md) y [operación 1.5](docs/operacion-1.5.md) para cambios de compatibilidad y validación. Los informes 1.3/1.4 se conservan como antecedentes; no describen el estado actual.
 
 ## Instalación
 
-Las versiones se identifican con etiquetas (`v1.7.0`, `v1.6.0`, `v1.5.0`); use la más reciente.
+Las versiones se identifican con etiquetas (`v1.8.0`, `v1.7.0`, `v1.6.0`); use la más reciente.
 
-**Binarios:** descargue el paquete de su plataforma desde la página de [publicaciones](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), si la versión ya está publicada, y compruébelo con su `SHA256SUMS`. Las publicaciones 1.5.0 a 1.7.0 se compilaron cuando el repositorio era privado y no llevan atestación de procedencia; a partir de la siguiente sí ([cómo verificarla](docs/publicacion.md)).
+**Binarios:** descargue el paquete de su plataforma desde la página de [publicaciones](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), si la versión ya está publicada, y compruébelo con su `SHA256SUMS`. Desde la 1.8.0 cada paquete lleva atestación de procedencia SLSA ([cómo verificarla](docs/publicacion.md)); las publicaciones 1.5.0 a 1.7.0 se compilaron cuando el repositorio era privado y no la tienen.
 
 Cada publicación incluye un instalador por sistema, que verifica la suma SHA-256 antes de instalar. Descargue en una misma carpeta el paquete, `SHA256SUMS` y el instalador:
 
@@ -26,13 +28,13 @@ Ambos instaladores aceptan la desinstalación (`-Desinstalar` y `--desinstalar`)
 **Desde fuentes** (requiere Rust 1.89 o posterior y, según la plataforma, un compilador de C y CMake para AWS-LC):
 
 ```sh
-git clone --branch v1.7.0 https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA.git
+git clone --branch v1.8.0 https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA.git
 cd SUAYA
 cargo build --release --locked -p suaya -p suaya-api
 ./target/release/suaya --version
 ```
 
-El paquete de Windows (x86_64) se compila en cada publicación; las pruebas automáticas se ejecutan en Linux y macOS, no en Windows. Guía de uso completa: [manual 1.7](docs/manual-1.7.md) y [manual de macOS](docs/manual-macos.md).
+El paquete de Windows (x86_64) se compila en cada publicación; las pruebas automáticas se ejecutan en Linux y macOS, no en Windows. Guía de uso completa: [manual 1.8](docs/manual-1.8.md) y [manual de macOS](docs/manual-macos.md).
 
 ## Compilar y verificar
 
