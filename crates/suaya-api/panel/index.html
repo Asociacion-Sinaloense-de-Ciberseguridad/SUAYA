@@ -5,13 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Suaya · panel</title>
+<link rel="icon" type="image/png" href="/panel/emblema.png">
 <link rel="stylesheet" href="/panel/app.css">
 <script src="/panel/app.js" defer></script>
 </head>
 <body>
-<header>
-  <h1>Suaya</h1>
-  <p data-t="lema">Inventario criptográfico y preparación poscuántica</p>
+<header class="marca">
+  <div class="marca-contenido">
+    <div class="insignia"><img src="/panel/emblema.png" alt="" width="64" height="64"></div>
+    <div class="titulos">
+      <h1>SUAYA <span id="version" class="version"></span></h1>
+      <p class="lema" data-t="lema">Inventario criptográfico (CBOM)</p>
+      <p class="lema2" data-t="lema2">Diagnóstico y migración a estándares poscuánticos</p>
+    </div>
+    <p class="eslogan" data-t="eslogan">Protege lo que sostiene tu criptografía.</p>
+  </div>
+  <div class="greca" aria-hidden="true"></div>
 </header>
 <main>
   <section id="acceso">
@@ -20,7 +29,7 @@
       <label for="token" data-t="token">Token de la API</label>
       <input id="token" type="password" minlength="32" maxlength="256" required>
       <button type="submit" data-t="conectar">Conectar</button>
-      <button type="button" id="salir" data-t="salir" hidden>Salir</button>
+      <button type="button" id="salir" class="secundario" data-t="salir" hidden>Salir</button>
     </form>
     <p class="nota" data-t="nota-token">El token se guarda solo en esta pestaña (sessionStorage) y se envía en la cabecera Authorization.</p>
   </section>
@@ -59,8 +68,8 @@
             <option value="tickets">Tickets (JSON)</option>
           </select>
         </label>
-        <button id="comparar" data-t="comparar">Comparar los dos marcados</button>
-        <button id="actualizar" data-t="actualizar">Actualizar</button>
+        <button id="comparar" class="secundario" data-t="comparar">Comparar los dos marcados</button>
+        <button id="actualizar" class="secundario" data-t="actualizar">Actualizar</button>
       </div>
       <div class="tabla"><table>
         <thead><tr><th></th><th data-t="fecha">Fecha</th><th data-t="estado">Estado</th><th data-t="acciones">Acciones</th></tr></thead>
@@ -80,5 +89,8 @@
   </div>
   <p id="estado" role="status" aria-live="polite"></p>
 </main>
+<footer>
+  <span data-t="pie">Suaya: «cuidar, proteger» en yoremnokki, la lengua yoreme mayo de Sinaloa.</span>
+</footer>
 </body>
 </html>

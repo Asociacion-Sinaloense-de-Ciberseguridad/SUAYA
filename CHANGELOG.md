@@ -1,5 +1,13 @@
 # Cambios
 
+## [1.8.0] - en desarrollo
+
+### Interfaz e identidad visual
+- Logotipo de Suaya en `marca/`: completo, emblema sin texto e ícono de aplicación, generados con `scripts/marca.py`.
+- Aplicación de macOS rediseñada con la marca: encabezado con el emblema y el lema, tarjetas, indicadores de activos, críticos y cobertura, menú de exportación y etiquetas de nivel en el diagnóstico. Los resultados se conservan al cambiar de sección y la versión se lee del paquete.
+- Ícono de la aplicación y del volumen del DMG con el emblema.
+- Panel web de la API con la marca: encabezado, emblema en `/panel/emblema.png` (con la misma política de contenido que el resto del panel), indicadores en el resumen, etiquetas de nivel y de estado, y modo oscuro.
+
 ## [1.7.0] - 2026-11-06
 
 ### Conocimiento

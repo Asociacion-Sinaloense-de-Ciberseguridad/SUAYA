@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Suaya API",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "description": "API local de Suaya: inventario criptográfico (CBOM CycloneDX 1.7), evaluación de preparación poscuántica y diagnóstico de servicios de red. Nunca acepta rutas ni URLs del cliente: los escaneos usan alias de rutas configuradas por el operador, los diagnósticos alias de servicios y los perfiles, solo los incluidos en Suaya."
   },
   "servers": [{ "url": "/" }],
