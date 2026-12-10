@@ -493,10 +493,10 @@ struct Encabezado: View {
                         Text(Marca.version).font(.caption.monospaced()).opacity(0.75)
                     }
                     Text("Inventario criptográfico (CBOM)").font(.headline)
-                    Text("Diagnóstico y migración a estándares poscuánticos").font(.subheadline).opacity(0.85)
+                    Text("Del inventario a la migración poscuántica").font(.subheadline).opacity(0.85)
                 }
                 Spacer(minLength: 12)
-                Text("Protege lo que sostiene tu criptografía.")
+                Text("Cuida lo que te protege.")
                     .font(.callout.weight(.semibold)).italic()
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(Capsule().fill(Color.white.opacity(0.14)))

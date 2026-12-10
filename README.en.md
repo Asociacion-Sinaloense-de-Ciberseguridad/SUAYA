@@ -2,7 +2,7 @@
 
 **English** · [Español](README.md)
 
-*Protect what holds up your cryptography.*
+> **Protect what protects you.** From inventory to post-quantum migration.
 
 Suaya is a free, open-source cryptographic inventory tool. It scans systems, applications, certificates, keys, protocols and libraries, finds the cryptographic algorithms an organization actually uses, and produces a **CycloneDX 1.7 CBOM** (Cryptographic Bill of Materials) that shows which assets are vulnerable to quantum computers and in which order to migrate them to the NIST post-quantum standards (FIPS 203, 204 and 205).
 

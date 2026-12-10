@@ -24,3 +24,12 @@ uv run --with pillow python scripts/marca.py ruta/al/logotipo.png
 | Guinda | `#800A22` | Bordado y rombo de la «A» |
 
 El emblema es transparente y el venado es azul marino: sobre fondos oscuros va siempre en una insignia clara.
+
+## Lema y subtítulo
+
+| Español | Inglés |
+| --- | --- |
+| Cuida lo que te protege. | Protect what protects you. |
+| Del inventario a la migración poscuántica. | From inventory to post-quantum migration. |
+
+`suaya-logotipo.png` todavía muestra el lema y el subtítulo anteriores dentro de la imagen; se reemplazará cuando exista la versión actualizada del diseño. El emblema y el ícono no llevan texto.

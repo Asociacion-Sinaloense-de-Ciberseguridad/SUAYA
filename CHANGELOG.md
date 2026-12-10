@@ -16,7 +16,7 @@
 - Se tradujeron los textos que aún salían en español con la interfaz en inglés: el nombre predeterminado del sistema en el reporte, la descripción de Suaya en el CBOM, la protección de los almacenes PKCS#12, el error de perfil desconocido y los mensajes de kubeconfig y de la página de manual; los textos en inglés citan las opciones con su nombre inglés.
 - `suaya-api` también elige el idioma de sus reportes y diagnósticos con `SUAYA_IDIOMA` o el del sistema.
 - Instaladores: `PREFIX` y `--uninstall` en `instalar.sh`; `-Destination`, `-NoPath`, `-Uninstall` y `-NoPause` en `instalar-windows.ps1`.
-- Un solo lema en inglés: «Protect what holds up your cryptography.»
+- Lema nuevo, equivalente en los dos idiomas: «Cuida lo que te protege.» («Protect what protects you.»), con el subtítulo «Del inventario a la migración poscuántica» («From inventory to post-quantum migration») en la app, el panel, la CLI y los README.
 
 ### Cambios de comportamiento
 - Sin `--idioma` ni `SUAYA_IDIOMA`, Suaya sigue ahora la configuración regional del sistema (`LC_ALL`, `LC_MESSAGES`, `LANG`): una configuración en inglés, o en una lengua distinta del español y el portugués, produce la interfaz y los reportes en inglés. `C` y `POSIX` conservan el español. Para mantener el español en un entorno en inglés, fije `SUAYA_IDIOMA=es`.

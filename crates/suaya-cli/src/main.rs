@@ -46,7 +46,7 @@ macro_rules! fallar {
     disable_help_subcommand = true,
     subcommand_help_heading = "Órdenes",
     subcommand_value_name = "ORDEN",
-    about = "Suaya: protege lo que sostiene tu criptografía.",
+    about = "Suaya: cuida lo que te protege.",
     long_about = "Inventario criptográfico abierto (CBOM CycloneDX 1.7) con evaluación de preparación poscuántica.\n\
                   «Suaya» significa cuidar, proteger, en yoremnokki, la lengua yoreme mayo de Sinaloa.",
     after_help = "Códigos de salida: 0 éxito; 1 error; 2 se alcanzó el umbral de --fallar-en o --fallar-si-empeora; 3 firma no válida; 4 inventario incompleto."

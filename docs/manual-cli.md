@@ -4,7 +4,7 @@ Las diferencias vigentes de 1.4 se documentan en README.md y docs/cierre-1.4.md.
 
 # Suaya
 
-**Suaya: protege lo que sostiene tu criptografía.**
+**Suaya: cuida lo que te protege.**
 
 Suaya es una herramienta libre y abierta, hecha en español, que inventaría los activos criptográficos de un sistema (algoritmos, llaves, certificados, protocolos y configuraciones), los exporta como **CBOM** (*Cryptographic Bill of Materials*) en el estándar **CycloneDX 1.7** y evalúa qué tan preparado está ese sistema para la migración a criptografía poscuántica (NIST FIPS 203, 204 y 205).
 

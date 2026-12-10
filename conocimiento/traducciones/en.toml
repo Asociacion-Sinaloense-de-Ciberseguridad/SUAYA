@@ -1649,8 +1649,8 @@ es = "Sondea servicios de red para observar la criptografía que ofrecen realmen
 en = "Probes network services to observe the cryptography they actually offer: TLS versions, key exchange groups (including hybrids with ML-KEM), TLS 1.2 suites, certificate chains per signature family, SSH algorithms and host keys, IKEv2 groups (with ML-KEM per RFC 9370), a domain's DNSSEC, DKIM, CAA and TLSA, and the keys and algorithms of OpenID Connect and SAML providers.\n\nResponsible use: probe only systems you administer or are expressly authorized to assess. A TLS target receives between thirty and seventy brief, sequential connections; the others, only a few."
 
 [[texto]]
-es = "Suaya: protege lo que sostiene tu criptografía."
-en = "Suaya: protect what holds up your cryptography."
+es = "Suaya: cuida lo que te protege."
+en = "Suaya: protect what protects you."
 
 [[texto]]
 es = "Tamaño máximo de archivo, en MiB (predeterminado: 5)"

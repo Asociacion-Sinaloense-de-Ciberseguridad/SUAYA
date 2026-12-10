@@ -2,6 +2,8 @@
 
 [English](README.en.md) · **Español**
 
+> **Cuida lo que te protege.** Del inventario a la migración poscuántica.
+
 Inventario criptográfico real, CBOM CycloneDX 1.7, evaluación poscuántica y firma híbrida ML-DSA-65 + Ed25519. Interfaz nativa macOS, CLI y API autenticada con SQLite.
 
 Suaya es un software abierto, gratuito y en español para generar un inventario criptográfico (CBOM, Cryptographic Bill of Materials). Su nombre viene del yoremnokki, la lengua del pueblo yoreme mayo de Sinaloa, y significa “cuidar, proteger”. Con él queremos reconocer las lenguas originarias de la región y dejar clara la vocación de la herramienta como guardiana de la infraestructura digital. Suaya revisa sistemas, aplicaciones, certificados, llaves, protocolos y bibliotecas para encontrar los algoritmos criptográficos que usa una organización. Con eso arma un inventario estructurado que muestra cuáles son vulnerables ante la computación cuántica y en qué orden conviene migrarlos a los estándares post-cuánticos NIST FIPS 203, 204 y 205. Su propósito es que instituciones públicas y privadas de México y Latinoamérica puedan hacer esta transición con soberanía tecnológica, criptoagilidad y sin depender de soluciones propietarias. Suaya es también la aportación de la Asociación Sinaloense de Ciberseguridad al Consejo Consultivo Quantum Safe México de la AIMX.
@@ -120,5 +122,3 @@ Incluye escaneo de certificados, llaves, configuración TLS/SSH/VPN y de servici
 No se ofrecen como funciones operativas PDF/Excel, auditoría IAM de nubes, HSM, timestamping confiable, actualizaciones automáticas, notificaciones Slack/email/Discord o un asistente LLM: las pantallas/stubs de 1.3 no implementaban esas capacidades. Esta entrega elimina tales promesas y no comunica éxito ficticio. La fecha firmada es una declaración del firmante, no una autoridad de tiempo.
 
 Vea [cierre de correcciones](docs/cierre-1.4.md), [seguridad](SECURITY.md), [arquitectura](docs/arquitectura.md) y [manual CLI](docs/manual-cli.md).
-
-Hello
