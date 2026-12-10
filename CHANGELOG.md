@@ -8,6 +8,19 @@
 - Ícono de la aplicación y del volumen del DMG con el emblema.
 - Panel web de la API con la marca: encabezado, emblema en `/panel/emblema.png` (con la misma política de contenido que el resto del panel), indicadores en el resumen, etiquetas de nivel y de estado, y modo oscuro.
 
+### Experiencia en inglés
+- `README.en.md`: presentación, instalación, inicio rápido, idioma, glosario de identificadores, API, integraciones y mapa de la documentación en inglés; el README en español enlaza a ella.
+- Cada orden y opción tiene nombre en inglés (`scan`, `--output`, `--profile`, `--fail-on`, `--language`...). Con la interfaz en inglés la ayuda, el uso y los errores los muestran como principales; los nombres en español se siguen aceptando en cualquier idioma, y los ingleses también con la interfaz en español.
+- `--language` funciona como sinónimo de `--idioma` (antes se leía pero el analizador lo rechazaba).
+- Valores en inglés: `diagnose --fail-on critical|high|medium|low` y `trends --format text`; perfiles `eu-roadmap`, `uk-ncsc` y `template`.
+- Se tradujeron los textos que aún salían en español con la interfaz en inglés: el nombre predeterminado del sistema en el reporte, la descripción de Suaya en el CBOM, la protección de los almacenes PKCS#12, el error de perfil desconocido y los mensajes de kubeconfig y de la página de manual; los textos en inglés citan las opciones con su nombre inglés.
+- `suaya-api` también elige el idioma de sus reportes y diagnósticos con `SUAYA_IDIOMA` o el del sistema.
+- Instaladores: `PREFIX` y `--uninstall` en `instalar.sh`; `-Destination`, `-NoPath`, `-Uninstall` y `-NoPause` en `instalar-windows.ps1`.
+- Un solo lema en inglés: «Protect what holds up your cryptography.»
+
+### Cambios de comportamiento
+- Sin `--idioma` ni `SUAYA_IDIOMA`, Suaya sigue ahora la configuración regional del sistema (`LC_ALL`, `LC_MESSAGES`, `LANG`): una configuración en inglés, o en una lengua distinta del español y el portugués, produce la interfaz y los reportes en inglés. `C` y `POSIX` conservan el español. Para mantener el español en un entorno en inglés, fije `SUAYA_IDIOMA=es`.
+
 ## [1.7.0] - 2026-11-06
 
 ### Conocimiento

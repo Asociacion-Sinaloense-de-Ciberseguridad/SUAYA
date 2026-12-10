@@ -70,9 +70,200 @@ const PLANTILLA_AYUDA: &str =
 const PLANTILLA_AYUDA_EN: &str =
     "{before-help}{about-with-newline}\nUsage: {usage}\n\n{all-args}{after-help}";
 
-/// Construye la interfaz con encabezados de ayuda en el idioma elegido.
+/// Órdenes en inglés: (nombre en español, nombre en inglés, uso en inglés).
+/// En inglés la ayuda muestra el nombre inglés; los dos se aceptan siempre.
+const ORDENES_EN: &[(&str, &str, &str)] = &[
+    ("escanear", "scan", "suaya scan [OPTIONS] <PATHS>..."),
+    ("sondear", "probe", "suaya probe [OPTIONS] <TARGETS>..."),
+    (
+        "diagnosticar",
+        "diagnose",
+        "suaya diagnose [OPTIONS] <TARGETS>...",
+    ),
+    ("kubernetes", "kubernetes", "suaya kubernetes [OPTIONS]"),
+    ("reporte", "report", "suaya report [OPTIONS] <CBOM>"),
+    ("tendencias", "trends", "suaya trends [OPTIONS] <CBOM>..."),
+    (
+        "comparar",
+        "diff",
+        "suaya diff [OPTIONS] <PREVIOUS> <CURRENT>",
+    ),
+    ("importar", "import", "suaya import [OPTIONS] <CBOM>..."),
+    ("perfiles", "profiles", "suaya profiles"),
+    ("llaves", "keygen", "suaya keygen [OPTIONS] <PREFIX>"),
+    (
+        "firmar",
+        "sign",
+        "suaya sign [OPTIONS] <CBOM> --key <PRIVATE>",
+    ),
+    (
+        "verificar",
+        "verify",
+        "suaya verify [OPTIONS] <CBOM> --public-key <PUBLIC>",
+    ),
+    ("completado", "completions", "suaya completions <SHELL>"),
+    ("manual", "manual", "suaya manual"),
+    ("conocimiento", "knowledge", "suaya knowledge [OPTIONS]"),
+];
+
+/// Opciones largas en inglés: (español, inglés). Las dos formas se aceptan
+/// en cualquier idioma y forman parte del contrato de estabilidad.
+const OPCIONES_EN: &[(&str, &str)] = &[
+    ("ayuda", "help"),
+    ("idioma", "language"),
+    ("objetivo", "target"),
+    ("imagen", "image"),
+    ("importar", "import"),
+    ("plataforma", "platform"),
+    ("ca-registro", "registry-ca"),
+    ("registro-http-local", "registry-local-http"),
+    ("registro-token-origen", "registry-token-origin"),
+    ("fallar-si-incompleto", "fail-if-incomplete"),
+    ("salida", "output"),
+    ("reporte", "report"),
+    ("nombre", "name"),
+    ("perfil", "profile"),
+    ("anio", "year"),
+    ("base-conocimiento", "knowledge-base"),
+    ("fallar-en", "fail-on"),
+    ("organizacion", "organization"),
+    ("detallado", "verbose"),
+    ("firmar-con", "sign-with"),
+    ("capacidad-tls", "tls-capability"),
+    ("sin-certificados", "no-certificates"),
+    ("tiempo-limite", "timeout"),
+    ("diagnostico", "diagnosis"),
+    ("seguir-enlaces", "follow-symlinks"),
+    ("binarios", "binaries"),
+    ("llavero", "keychain"),
+    ("hilos", "threads"),
+    ("tamano-maximo", "max-size"),
+    ("metricas", "metrics"),
+    ("contexto", "context"),
+    ("espacio", "namespace"),
+    ("sondear-ingress", "probe-ingress"),
+    ("formato", "format"),
+    ("fallar-si-empeora", "fail-if-worse"),
+    ("clave-env", "passphrase-env"),
+    ("llave", "key"),
+    ("llave-publica", "public-key"),
+    ("firma", "signature"),
+];
+
+/// Nombres de los valores en la ayuda en inglés: (español, inglés).
+const VALORES_EN: &[(&str, &str)] = &[
+    ("RUTAS", "PATHS"),
+    ("OBJETIVOS", "TARGETS"),
+    ("OBJETIVO", "TARGET"),
+    ("IMAGEN", "IMAGE"),
+    ("SO/ARQ", "OS/ARCH"),
+    ("ARCHIVO.pem", "FILE.pem"),
+    ("ARCHIVO.sarif", "FILE.sarif"),
+    ("ARCHIVO.csv", "FILE.csv"),
+    ("ARCHIVO.json", "FILE.json"),
+    ("ARCHIVO.prom", "FILE.prom"),
+    ("REGISTRO_TOKEN_ORIGEN", "REGISTRY=ORIGIN"),
+    ("SALIDA", "OUTPUT"),
+    ("REPORTE", "REPORT"),
+    ("NOMBRE", "NAME"),
+    ("PERFIL", "PROFILE"),
+    ("ANIO", "YEAR"),
+    ("BASE_CONOCIMIENTO", "DIRECTORY"),
+    ("FALLAR_EN", "PRIORITY"),
+    ("NIVEL", "LEVEL"),
+    ("ORGANIZACION.toml", "ORGANIZATION.toml"),
+    ("PRIVADA.json", "PRIVATE.json"),
+    ("CAPACIDAD_TLS", "CAPABILITY"),
+    ("TIEMPO_LIMITE", "SECONDS"),
+    ("HILOS", "THREADS"),
+    ("TAMANO_MAXIMO", "MIB"),
+    ("CONTEXTO", "CONTEXT"),
+    ("ESPACIO", "NAMESPACE"),
+    ("FORMATO", "FORMAT"),
+    ("LLAVE", "KEY"),
+    ("LLAVE_PUBLICA", "PUBLIC_KEY"),
+    ("FIRMA", "SIGNATURE"),
+    ("ANTERIOR", "PREVIOUS"),
+    ("ACTUAL", "CURRENT"),
+    ("PREFIJO", "PREFIX"),
+    ("INTERPRETE", "SHELL"),
+];
+
+/// Da a una opción su nombre inglés: principal en inglés, alias oculto en
+/// español; en español, el inglés queda como alias oculto.
+fn nombres_de_opcion(a: clap::Arg, en: bool) -> clap::Arg {
+    let Some(largo) = a.get_long() else {
+        return a;
+    };
+    let Some(&(es, ingles)) = OPCIONES_EN.iter().find(|(es, _)| *es == largo) else {
+        return a;
+    };
+    if en {
+        a.long(ingles).alias(None::<&str>).alias(es)
+    } else if a.get_all_aliases().is_some_and(|v| v.contains(&ingles)) {
+        a
+    } else {
+        a.alias(ingles)
+    }
+}
+
+/// Nombre del valor en inglés (`<SALIDA>` pasa a `<OUTPUT>`).
+fn valor_en(a: clap::Arg) -> clap::Arg {
+    let actual = a
+        .get_value_names()
+        .and_then(|v| v.first())
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| a.get_id().as_str().to_uppercase());
+    match VALORES_EN.iter().find(|(es, _)| *es == actual) {
+        Some(&(_, ingles)) => a.value_name(ingles),
+        None => a,
+    }
+}
+
+/// Nombre de la orden en inglés, con el español como alias oculto.
+fn orden_en(c: clap::Command) -> clap::Command {
+    let Some(&(es, ingles, uso)) = ORDENES_EN.iter().find(|(es, ..)| *es == c.get_name()) else {
+        return c;
+    };
+    let c = c.override_usage(uso);
+    if es == ingles {
+        // kubernetes conserva su alias visible k8s.
+        return c;
+    }
+    // El único alias visible de estas órdenes es su nombre inglés.
+    c.name(ingles).alias(None::<&str>).alias(es)
+}
+
+/// Niveles de hallazgo del diagnóstico; se aceptan también en inglés.
+fn niveles() -> clap::builder::PossibleValuesParser {
+    use clap::builder::PossibleValue;
+    clap::builder::PossibleValuesParser::new([
+        PossibleValue::new("critico").alias("critical"),
+        PossibleValue::new("alto").alias("high"),
+        PossibleValue::new("medio").alias("medium"),
+        PossibleValue::new("bajo").alias("low"),
+    ])
+}
+
+/// Formatos de `tendencias`; `text` equivale a `texto`.
+fn formatos_tendencias() -> clap::builder::PossibleValuesParser {
+    use clap::builder::PossibleValue;
+    clap::builder::PossibleValuesParser::new([
+        PossibleValue::new("texto").alias("text"),
+        PossibleValue::new("md"),
+        PossibleValue::new("csv"),
+        PossibleValue::new("json"),
+    ])
+}
+
+/// Construye la interfaz en el idioma elegido.
 fn interfaz() -> clap::Command {
-    let en = suaya_core::idioma::es_ingles();
+    interfaz_con(suaya_core::idioma::es_ingles())
+}
+
+/// Construye la interfaz con encabezados, nombres y ayuda en inglés (`en`) o
+/// en español. En los dos casos se aceptan los nombres de ambos idiomas.
+fn interfaz_con(en: bool) -> clap::Command {
     let tr =
         |t: &clap::builder::StyledStr| suaya_core::idioma::traducir(&t.to_string()).into_owned();
     let ajustar = move |c: clap::Command| {
@@ -91,7 +282,9 @@ fn interfaz() -> clap::Command {
             if let Some(t) = c.get_after_help().map(tr) {
                 c = c.after_help(t);
             }
-            c = c.subcommand_help_heading("Commands");
+            c = c
+                .subcommand_help_heading("Commands")
+                .subcommand_value_name("COMMAND");
         }
         c.mut_args(move |a| {
             let a = if a.is_positional() {
@@ -99,9 +292,11 @@ fn interfaz() -> clap::Command {
             } else {
                 a.help_heading(if en { "Options" } else { "Opciones" })
             };
+            let a = nombres_de_opcion(a, en);
             if !en {
                 return a;
             }
+            let a = valor_en(a);
             let a = match a.get_help().map(tr) {
                 Some(h) => a.help(h),
                 None => a,
@@ -112,7 +307,38 @@ fn interfaz() -> clap::Command {
             }
         })
     };
-    ajustar(Cli::command()).mut_subcommands(ajustar)
+    let c = ajustar(Cli::command()).mut_subcommands(ajustar);
+    if en {
+        c.mut_subcommands(orden_en)
+    } else {
+        c.mut_subcommands(orden_es)
+    }
+}
+
+/// En español, el nombre inglés de cada orden se acepta como alias oculto si
+/// no es ya un alias visible (completions).
+fn orden_es(c: clap::Command) -> clap::Command {
+    let Some(&(es, ingles, _)) = ORDENES_EN.iter().find(|(es, ..)| *es == c.get_name()) else {
+        return c;
+    };
+    if es == ingles || c.get_all_aliases().any(|a| a == ingles) {
+        c
+    } else {
+        c.alias(ingles)
+    }
+}
+
+/// Interpreta la línea de órdenes. En inglés las órdenes llevan su nombre
+/// inglés (ayuda, errores y autocompletado); el modelo de datos se llena con
+/// la interfaz en español, que acepta exactamente los mismos argumentos.
+fn analizar() -> Result<Cli, clap::Error> {
+    let argumentos: Vec<std::ffi::OsString> = std::env::args_os().collect();
+    let coincidencias = interfaz().try_get_matches_from(&argumentos)?;
+    if suaya_core::idioma::es_ingles() {
+        let coincidencias = interfaz_con(false).try_get_matches_from(&argumentos)?;
+        return Cli::from_arg_matches(&coincidencias);
+    }
+    Cli::from_arg_matches(&coincidencias)
 }
 
 #[derive(Subcommand)]
@@ -216,7 +442,7 @@ enum Orden {
         #[arg(long, value_name = "ARCHIVO.prom")]
         metricas: Option<PathBuf>,
         /// Termina con código 2 si hay hallazgos de este nivel o más grave: critico, alto, medio o bajo.
-        #[arg(long, value_name = "NIVEL", value_parser = ["critico", "alto", "medio", "bajo"], hide_possible_values = true)]
+        #[arg(long, value_name = "NIVEL", value_parser = niveles(), hide_possible_values = true)]
         fallar_en: Option<String>,
         /// Autoridad certificadora adicional (PEM) para validar cadenas privadas.
         #[arg(long, value_name = "ARCHIVO.pem")]
@@ -287,7 +513,7 @@ enum Orden {
         #[arg(required = true, help_heading = "Argumentos")]
         cboms: Vec<PathBuf>,
         /// Formato: texto, md, csv o json (predeterminado: texto).
-        #[arg(long, value_parser = ["texto", "md", "csv", "json"], hide_possible_values = true)]
+        #[arg(long, value_parser = formatos_tendencias(), hide_possible_values = true)]
         formato: Option<String>,
         /// Archivo de salida; si se omite, se imprime en pantalla.
         #[arg(short = 'o', long)]
@@ -718,7 +944,7 @@ fn finalizar(
         } else {
             decir!(
                 "{} avisos (use --detallado para verlos).",
-                "{} notices (use --detallado to see them).",
+                "{} notices (use --verbose to see them).",
                 avisos.len()
             );
         }
@@ -892,10 +1118,7 @@ fn main() -> ExitCode {
     suaya_core::idioma::fijar(suaya_core::idioma::desde_entorno(std::env::args()));
     // Los errores de uso salen con código 1, no con el 2 de clap, que Suaya
     // reserva para el umbral de --fallar-en y --fallar-si-empeora.
-    let cli = match interfaz()
-        .try_get_matches()
-        .and_then(|m| Cli::from_arg_matches(&m))
-    {
+    let cli = match analizar() {
         Ok(c) => c,
         Err(e) => {
             let _ = e.print();
@@ -942,7 +1165,7 @@ fn ejecutar(cli: Cli) -> Result<ExitCode> {
             {
                 fallar!(
                     "indique al menos una ruta, un --objetivo, una --imagen, un --importar o --llavero",
-                    "give at least one path, --objetivo, --imagen, --importar or --llavero"
+                    "give at least one path, --target, --image, --import or --keychain"
                 );
             }
             let (remotas, imagenes): (Vec<String>, Vec<String>) = imagenes
@@ -1176,7 +1399,12 @@ fn ejecutar(cli: Cli) -> Result<ExitCode> {
                 (None, None, Some(dentro)) => dentro.map_err(anyhow::Error::msg)?,
                 _ => {
                     let ruta = suaya_red::kubernetes::ruta_kubeconfig(kubeconfig.as_deref())
-                        .context("no se encontró un kubeconfig; indique --kubeconfig")?;
+                        .with_context(|| {
+                            suaya_core::t!(
+                                "no se encontró un kubeconfig; indique --kubeconfig",
+                                "no kubeconfig found; pass --kubeconfig"
+                            )
+                        })?;
                     suaya_red::kubernetes::desde_kubeconfig(&ruta, contexto.as_deref())
                         .map_err(anyhow::Error::msg)?
                 }
@@ -1305,7 +1533,7 @@ fn ejecutar(cli: Cli) -> Result<ExitCode> {
         Orden::Perfiles => {
             decir!(
                 "Perfiles de política incluidos (use --perfil <id> o --perfil <archivo.toml>):",
-                "Bundled policy profiles (use --perfil <id> or --perfil <file.toml>):"
+                "Bundled policy profiles (use --profile <id> or --profile <file.toml>):"
             );
             println!();
             for p in Perfil::incluidos() {
@@ -1429,7 +1657,12 @@ fn ejecutar(cli: Cli) -> Result<ExitCode> {
         Orden::Manual => {
             clap_mangen::Man::new(interfaz())
                 .render(&mut std::io::stdout())
-                .context("al generar la página de manual")?;
+                .with_context(|| {
+                    suaya_core::t!(
+                        "al generar la página de manual",
+                        "while generating the manual page"
+                    )
+                })?;
             Ok(ExitCode::SUCCESS)
         }
 
@@ -1736,7 +1969,7 @@ fn imprimir_diagnosticos(diagnosticos: &[suaya_red::Diagnostico], detallado: boo
                     "    {}",
                     tx(
                         "(use --detallado para ver los pasos)",
-                        "(use --detallado to see the steps)"
+                        "(use --verbose to see the steps)"
                     )
                 );
             }

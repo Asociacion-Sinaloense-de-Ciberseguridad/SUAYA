@@ -253,15 +253,27 @@ const BAG_CERTIFICADO: &str = "1.2.840.113549.1.12.10.1.3";
 
 /// Algoritmo de protección de PKCS #12: (id de algoritmo, descripción).
 fn proteccion(oid: &str) -> (Option<&'static str>, &'static str) {
+    use suaya_core::idioma::tx;
     match oid {
-        "1.2.840.113549.1.12.1.6" => (Some("rc2"), "RC2 de 40 bits con SHA-1"),
-        "1.2.840.113549.1.12.1.5" => (Some("rc2"), "RC2 de 128 bits con SHA-1"),
-        "1.2.840.113549.1.12.1.3" => (Some("3des-cbc"), "3DES con SHA-1"),
-        "1.2.840.113549.1.12.1.4" => (Some("3des-cbc"), "3DES de dos llaves con SHA-1"),
-        "1.2.840.113549.1.12.1.1" | "1.2.840.113549.1.12.1.2" => (Some("rc4"), "RC4 con SHA-1"),
+        "1.2.840.113549.1.12.1.6" => (
+            Some("rc2"),
+            tx("RC2 de 40 bits con SHA-1", "40-bit RC2 with SHA-1"),
+        ),
+        "1.2.840.113549.1.12.1.5" => (
+            Some("rc2"),
+            tx("RC2 de 128 bits con SHA-1", "128-bit RC2 with SHA-1"),
+        ),
+        "1.2.840.113549.1.12.1.3" => (Some("3des-cbc"), tx("3DES con SHA-1", "3DES with SHA-1")),
+        "1.2.840.113549.1.12.1.4" => (
+            Some("3des-cbc"),
+            tx("3DES de dos llaves con SHA-1", "two-key 3DES with SHA-1"),
+        ),
+        "1.2.840.113549.1.12.1.1" | "1.2.840.113549.1.12.1.2" => {
+            (Some("rc4"), tx("RC4 con SHA-1", "RC4 with SHA-1"))
+        }
         "1.2.840.113549.1.5.3" | "1.2.840.113549.1.5.10" => (Some("des"), "DES"),
         OID_PBES2 => (Some("pbes2"), "PBES2"),
-        _ => (None, "algoritmo desconocido"),
+        _ => (None, tx("algoritmo desconocido", "unknown algorithm")),
     }
 }
 
@@ -384,13 +396,14 @@ fn bolsas(safe_contents: &[u8], l: &mut Lectura) {
                 if let Some(alg) = hijos(valor.contenido).first() {
                     let o = oid_de_algoritmo(alg).unwrap_or_default();
                     let (id, d) = proteccion(&o);
-                    let mut texto = format!("llave privada: {d}");
+                    let mut texto = suaya_core::t!("llave privada: {d}", "private key: {d}");
                     if o == OID_PBES2
                         && let Some(p) =
                             hijos(alg.contenido).get(1).and_then(|x| pbes2(x.contenido))
                     {
-                        texto = format!(
+                        texto = suaya_core::t!(
                             "llave privada: PBES2 con PBKDF2-{} ({} iteraciones) y AES-{}-CBC",
+                            "private key: PBES2 with PBKDF2-{} ({} iterations) and AES-{}-CBC",
                             p.nombre_prf,
                             p.iteraciones,
                             p.largo_llave * 8
@@ -445,13 +458,14 @@ fn pkcs12(a: &Archivo, c: &Conocimiento, clave: Option<&str>) -> Result<Vec<Acti
                 .then(|| hijos(alg.contenido).get(1).and_then(|x| pbes2(x.contenido)))
                 .flatten();
             let texto = match &param {
-                Some(p) => format!(
+                Some(p) => suaya_core::t!(
                     "certificados: PBES2 con PBKDF2-{} ({} iteraciones) y AES-{}-CBC",
+                    "certificates: PBES2 with PBKDF2-{} ({} iterations) and AES-{}-CBC",
                     p.nombre_prf,
                     p.iteraciones,
                     p.largo_llave * 8
                 ),
-                None => format!("certificados: {d}"),
+                None => suaya_core::t!("certificados: {d}", "certificates: {d}"),
             };
             l.protecciones.push((id, texto));
             if let (Some(p), Some(clave), Some(cifrado)) = (&param, clave, eci.get(2))

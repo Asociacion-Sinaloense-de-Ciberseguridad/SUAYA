@@ -7,7 +7,12 @@ use std::process::{Command, Output};
 
 fn suaya() -> Command {
     let mut c = Command::new(env!("CARGO_BIN_EXE_suaya"));
+    // El idioma del sistema también elige el idioma: las pruebas parten del
+    // español predeterminado aunque la máquina esté en inglés.
     c.env_remove("SUAYA_IDIOMA")
+        .env_remove("LC_ALL")
+        .env_remove("LC_MESSAGES")
+        .env_remove("LANG")
         .env_remove("SUAYA_CLAVE_FIRMA")
         .env("SUAYA_FECHA", "2026-10-16");
     c
@@ -190,6 +195,91 @@ fn ingles_y_ordenes_auxiliares() {
     // Ruta inexistente: error controlado.
     let s = correr(suaya().args(["reporte", "/no/existe.json"]));
     assert_eq!(s.status.code(), Some(1));
+}
+
+#[test]
+fn idioma_del_sistema_y_nombres_en_ingles() {
+    let texto = |s: &Output| String::from_utf8_lossy(&s.stdout).into_owned();
+    // La configuración regional elige el inglés; SUAYA_IDIOMA y LC_ALL=C la anulan.
+    let s = correr(suaya().env("LANG", "en_US.UTF-8").arg("--help"));
+    let ayuda = texto(&s);
+    assert!(
+        ayuda.contains("Usage: suaya [OPTIONS] <COMMAND>"),
+        "{ayuda}"
+    );
+    assert!(ayuda.contains("  scan ") && !ayuda.contains("escanear"));
+    let s = correr(
+        suaya()
+            .env("LANG", "en_US.UTF-8")
+            .env("SUAYA_IDIOMA", "es")
+            .arg("perfiles"),
+    );
+    assert!(texto(&s).contains("Perfiles de política"));
+    let s = correr(
+        suaya()
+            .env("LANG", "en_US.UTF-8")
+            .env("LC_ALL", "C")
+            .arg("perfiles"),
+    );
+    assert!(texto(&s).contains("Perfiles de política"));
+    let s = correr(suaya().args(["--language", "en", "profiles"]));
+    assert_eq!(s.status.code(), Some(0));
+    assert!(texto(&s).contains("use --profile <id>"));
+
+    // Ayuda de una orden en inglés: nombres, valores y uso en inglés.
+    let s = correr(suaya().env("SUAYA_IDIOMA", "en").args(["scan", "--help"]));
+    let ayuda = texto(&s);
+    assert!(
+        ayuda.contains("Usage: suaya scan [OPTIONS] <PATHS>..."),
+        "{ayuda}"
+    );
+    assert!(ayuda.contains("--output <OUTPUT>") && ayuda.contains("--fail-on <PRIORITY>"));
+    assert!(!ayuda.contains("--salida") && !ayuda.contains("--ayuda"));
+
+    // Opciones y alias de perfil en inglés con la interfaz en cualquier idioma,
+    // y opciones en español con la interfaz en inglés.
+    let d = directorio("ingles");
+    let legado = demo().join("legado");
+    for (idioma, archivo) in [("en", "en.json"), ("es", "es.json")] {
+        let s = correr(
+            suaya()
+                .env("SUAYA_IDIOMA", idioma)
+                .args([
+                    "scan",
+                    "--profile",
+                    "eu-roadmap",
+                    "--threads",
+                    "1",
+                    "--output",
+                ])
+                .arg(d.join(archivo))
+                .arg(&legado),
+        );
+        assert_eq!(s.status.code(), Some(0), "{idioma}");
+        let cbom = std::fs::read_to_string(d.join(archivo)).unwrap();
+        assert!(cbom.contains("\"ue-hoja-de-ruta\""), "{idioma}");
+    }
+    let s = correr(
+        suaya()
+            .env("SUAYA_IDIOMA", "en")
+            .args(["escanear", "--perfil", "uk-ncsc", "--salida"])
+            .arg(d.join("mixto.json"))
+            .arg(&legado),
+    );
+    assert_eq!(s.status.code(), Some(0));
+    // En inglés, el sistema sin nombre y la descripción del CBOM no quedan en español.
+    let cbom = std::fs::read_to_string(d.join("en.json")).unwrap();
+    assert!(cbom.contains("Scanned system") && !cbom.contains("Sistema escaneado"));
+
+    for (idioma, orden, nombre) in [
+        ("en", "completions", "scan"),
+        ("es", "completado", "escanear"),
+    ] {
+        let s = correr(suaya().env("SUAYA_IDIOMA", idioma).args([orden, "bash"]));
+        assert_eq!(s.status.code(), Some(0), "{idioma}");
+        assert!(texto(&s).contains(nombre), "{idioma}");
+    }
+    let _ = std::fs::remove_dir_all(&d);
 }
 
 #[test]

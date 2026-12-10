@@ -9,13 +9,17 @@
 #   PREFIJO="$HOME/.local" sh instalar.sh   # en su carpeta personal, sin sudo
 #   sh instalar.sh --desinstalar            # quita lo instalado
 #
+# In English: sh instalar.sh; PREFIX="$HOME/.local" sh instalar.sh (no sudo);
+# sh instalar.sh --uninstall. PREFIJO/PREFIX and --desinstalar/--uninstall are
+# equivalent.
+#
 # Verifica la suma SHA-256 del paquete y copia suaya, suaya-api, la página de
 # manual y el autocompletado de bash, zsh y fish. En Windows use
 # instalar-windows.ps1; en Debian, Ubuntu, Fedora o RHEL también puede usar los
 # paquetes .deb o .rpm de la publicación.
 set -eu
 
-prefijo=${PREFIJO:-/usr/local}
+prefijo=${PREFIJO:-${PREFIX:-/usr/local}}
 modo=${1:-instalar}
 aqui=$(cd "$(dirname "$0")" && pwd)
 
@@ -49,7 +53,7 @@ done
 
 archivos="bin/suaya bin/suaya-api share/man/man1/suaya.1 share/bash-completion/completions/suaya share/zsh/site-functions/_suaya share/fish/vendor_completions.d/suaya.fish"
 
-if [ "$modo" = "--desinstalar" ]; then
+if [ "$modo" = "--desinstalar" ] || [ "$modo" = "--uninstall" ]; then
     for archivo in $archivos; do
         $como rm -f "$prefijo/$archivo"
     done

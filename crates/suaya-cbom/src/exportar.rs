@@ -95,14 +95,19 @@ pub fn generar(inv: &Inventario, c: &Conocimiento, op: &OpcionesCbom) -> Value {
                     "type": "application",
                     "name": "Suaya",
                     "version": suaya_core::VERSION,
-                    "description": "Inventario criptográfico abierto con evaluación de preparación poscuántica",
+                    "description": suaya_core::idioma::tx(
+                        "Inventario criptográfico abierto con evaluación de preparación poscuántica",
+                        "Open cryptographic inventory with post-quantum readiness assessment",
+                    ),
                     "licenses": [{ "license": { "id": "Apache-2.0" } }]
                 }]
             },
             "component": {
                 "type": "application",
                 "bom-ref": "sistema",
-                "name": op.nombre_sistema.clone().unwrap_or_else(|| "Sistema escaneado".into())
+                "name": op.nombre_sistema.clone().unwrap_or_else(|| {
+                    suaya_core::idioma::tx("Sistema escaneado", "Scanned system").into()
+                })
             },
             "properties": propiedades
         },

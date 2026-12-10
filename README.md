@@ -1,5 +1,7 @@
 # SUAYA 1.7.0
 
+[English](README.en.md) · **Español**
+
 Inventario criptográfico real, CBOM CycloneDX 1.7, evaluación poscuántica y firma híbrida ML-DSA-65 + Ed25519. Interfaz nativa macOS, CLI y API autenticada con SQLite.
 
 Suaya es un software abierto, gratuito y en español para generar un inventario criptográfico (CBOM, Cryptographic Bill of Materials). Su nombre viene del yoremnokki, la lengua del pueblo yoreme mayo de Sinaloa, y significa “cuidar, proteger”. Con él queremos reconocer las lenguas originarias de la región y dejar clara la vocación de la herramienta como guardiana de la infraestructura digital. Suaya revisa sistemas, aplicaciones, certificados, llaves, protocolos y bibliotecas para encontrar los algoritmos criptográficos que usa una organización. Con eso arma un inventario estructurado que muestra cuáles son vulnerables ante la computación cuántica y en qué orden conviene migrarlos a los estándares post-cuánticos NIST FIPS 203, 204 y 205. Su propósito es que instituciones públicas y privadas de México y Latinoamérica puedan hacer esta transición con soberanía tecnológica, criptoagilidad y sin depender de soluciones propietarias. Suaya es también la aportación de la Asociación Sinaloense de Ciberseguridad al Consejo Consultivo Quantum Safe México de la AIMX.
@@ -8,9 +10,9 @@ La versión 1.7 amplía la cobertura (servicios declarados como datos, configura
 
 ## Instalación
 
-El repositorio requiere acceso de lectura mientras sea privado. Las versiones se identifican con etiquetas (`v1.7.0`, `v1.6.0`, `v1.5.0`); use la más reciente.
+Las versiones se identifican con etiquetas (`v1.7.0`, `v1.6.0`, `v1.5.0`); use la más reciente.
 
-**Binarios:** descargue el paquete de su plataforma desde la página de [publicaciones](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), si la versión ya está publicada, y compruébelo con su `SHA256SUMS`. Mientras el repositorio sea privado, las publicaciones no llevan atestación de procedencia: GitHub solo la admite en repositorios públicos o con Enterprise Cloud.
+**Binarios:** descargue el paquete de su plataforma desde la página de [publicaciones](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), si la versión ya está publicada, y compruébelo con su `SHA256SUMS`. Las publicaciones 1.5.0 a 1.7.0 se compilaron cuando el repositorio era privado y no llevan atestación de procedencia; a partir de la siguiente sí ([cómo verificarla](docs/publicacion.md)).
 
 Cada publicación incluye un instalador por sistema, que verifica la suma SHA-256 antes de instalar. Descargue en una misma carpeta el paquete, `SHA256SUMS` y el instalador:
 
@@ -68,7 +70,7 @@ Las rutas `target/release/` de los ejemplos se usan al compilar desde fuentes; s
 ./target/release/suaya --help
 ```
 
-Consulte `--help` para los valores concretos de `--fallar-en` y las órdenes `diagnosticar`, `sondear`, `kubernetes`, `importar`, `reporte`, `comparar`, `tendencias`, `llaves`, `firmar`, `verificar`, `perfiles` y `conocimiento`.
+Suaya sigue el idioma del sistema (`LC_ALL`, `LC_MESSAGES`, `LANG`) salvo que se indique `--idioma` o `SUAYA_IDIOMA`; cada orden y opción tiene también su nombre en inglés (`scan`, `--output`, `--profile`...). Consulte `--help` para los valores concretos de `--fallar-en` y las órdenes `diagnosticar`, `sondear`, `kubernetes`, `importar`, `reporte`, `comparar`, `tendencias`, `llaves`, `firmar`, `verificar`, `perfiles` y `conocimiento`.
 
 Los resultados parciales llevan `suaya:estado=partial`; sus reportes muestran una advertencia. `--fallar-si-incompleto` devuelve 4 si hay avisos o archivos omitidos. Los archivos de salida se reemplazan atómicamente con permisos privados. Los límites de recursos pueden producir un inventario parcial y no deben omitirse de la evaluación.
 

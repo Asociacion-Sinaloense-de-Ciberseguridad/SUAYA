@@ -24,12 +24,16 @@ Elimina la carpeta de instalación y la quita del PATH del usuario.
 
 .PARAMETER SinPausa
 No espera a que se pulse Enter al terminar.
+
+.NOTES
+In English: -Destination, -NoPath, -Uninstall and -NoPause are aliases of
+-Destino, -SinPath, -Desinstalar and -SinPausa.
 #>
 param(
-    [string]$Destino = (Join-Path $env:LOCALAPPDATA 'Programs\SUAYA'),
-    [switch]$SinPath,
-    [switch]$Desinstalar,
-    [switch]$SinPausa
+    [Alias('Destination')][string]$Destino = (Join-Path $env:LOCALAPPDATA 'Programs\SUAYA'),
+    [Alias('NoPath')][switch]$SinPath,
+    [Alias('Uninstall')][switch]$Desinstalar,
+    [Alias('NoPause')][switch]$SinPausa
 )
 
 $ErrorActionPreference = 'Stop'

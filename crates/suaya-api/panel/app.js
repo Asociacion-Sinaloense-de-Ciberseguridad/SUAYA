@@ -5,7 +5,7 @@
 const EN = {
   "lema": "Cryptographic inventory (CBOM)",
   "lema2": "Diagnosis and migration to post-quantum standards",
-  "eslogan": "Protect what your cryptography stands on.",
+  "eslogan": "Protect what holds up your cryptography.",
   "pie": "Suaya means \u201cto care for, to protect\u201d in Yoremnokki, the Yoreme Mayo language of Sinaloa.",
   "acceso": "Access", "token": "API token", "conectar": "Connect", "salir": "Sign out",
   "nota-token": "The token is kept only in this tab (sessionStorage) and sent in the Authorization header.",

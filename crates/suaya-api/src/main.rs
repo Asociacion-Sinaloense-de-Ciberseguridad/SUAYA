@@ -1,4 +1,4 @@
-use clap::Parser;
+use clap::{CommandFactory, FromArgMatches, Parser};
 use std::{net::SocketAddr, path::PathBuf};
 #[derive(Parser)]
 #[command(
@@ -15,10 +15,21 @@ struct Args {
 }
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let args = Args::parse();
+    // Reportes, diagnósticos y mensajes salen en el idioma de SUAYA_IDIOMA o,
+    // si no se fijó, en el del sistema (LC_ALL, LC_MESSAGES, LANG).
+    suaya_core::idioma::fijar(suaya_core::idioma::desde_entorno(std::iter::empty()));
+    let interfaz = Args::command().about(suaya_core::idioma::tx(
+        "API local de SUAYA: configurar TLS en un proxy antes de exponerla",
+        "SUAYA local API: put a TLS proxy in front of it before exposing it",
+    ));
+    let args = Args::from_arg_matches(&interfaz.get_matches())?;
     anyhow::ensure!(
         args.listen.ip().is_loopback(),
-        "La API solo escucha loopback; use un proxy TLS para acceso remoto"
+        "{}",
+        suaya_core::idioma::tx(
+            "La API solo escucha loopback; use un proxy TLS para acceso remoto",
+            "The API only listens on loopback; use a TLS proxy for remote access",
+        )
     );
     let config = read_config(&args.config)?;
     // El directorio de datos debe ser exclusivo de la cuenta del servicio.
