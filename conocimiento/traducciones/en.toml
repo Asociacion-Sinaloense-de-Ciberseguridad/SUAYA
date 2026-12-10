@@ -1320,7 +1320,7 @@ en = "no permission to read {ruta} (403); \"list\" on that resource is required"
 
 [[texto]]
 es = "el kubeconfig no tiene current-context; indique --contexto"
-en = "the kubeconfig has no current-context; pass --contexto"
+en = "the kubeconfig has no current-context; pass --context"
 
 [[texto]]
 es = "no existe el contexto «{nombre_contexto}»"
@@ -1372,7 +1372,7 @@ en = " (the image may be private: configure credentials)"
 
 [[texto]]
 es = "la imagen no está publicada para {plataforma} (disponibles: {}); use --plataforma"
-en = "the image is not published for {plataforma} (available: {}); use --plataforma"
+en = "the image is not published for {plataforma} (available: {}); use --platform"
 
 [[texto]]
 es = "la capa {} no coincide con su resumen o tamaño; se descarta la imagen"
@@ -1566,7 +1566,7 @@ en = "Inventories a live Kubernetes cluster (Secrets, Ingress and cert-manager),
 
 [[texto]]
 es = "Lee por la API del clúster los Secrets, los Ingress y, si existe, los Certificates de cert-manager. Solo hace lecturas (GET) y analiza el contenido de los Secrets en memoria; nunca lo guarda.\n\nRequiere permiso «list» sobre secrets e ingresses. Usa el kubeconfig (contexto actual o --contexto) o la cuenta de servicio cuando se ejecuta dentro del clúster."
-en = "Reads Secrets, Ingresses and, if present, cert-manager Certificates through the cluster API. It only reads (GET) and analyzes Secret contents in memory; it never stores them.\n\nRequires \"list\" permission on secrets and ingresses. Uses the kubeconfig (current context or --contexto) or the service account when running inside the cluster."
+en = "Reads Secrets, Ingresses and, if present, cert-manager Certificates through the cluster API. It only reads (GET) and analyzes Secret contents in memory; it never stores them.\n\nRequires \"list\" permission on secrets and ingresses. Uses the kubeconfig (current context or --context) or the service account when running inside the cluster."
 
 [[texto]]
 es = "Lista los perfiles de política incluidos"
@@ -1649,8 +1649,8 @@ es = "Sondea servicios de red para observar la criptografía que ofrecen realmen
 en = "Probes network services to observe the cryptography they actually offer: TLS versions, key exchange groups (including hybrids with ML-KEM), TLS 1.2 suites, certificate chains per signature family, SSH algorithms and host keys, IKEv2 groups (with ML-KEM per RFC 9370), a domain's DNSSEC, DKIM, CAA and TLSA, and the keys and algorithms of OpenID Connect and SAML providers.\n\nResponsible use: probe only systems you administer or are expressly authorized to assess. A TLS target receives between thirty and seventy brief, sequential connections; the others, only a few."
 
 [[texto]]
-es = "Suaya: protege lo que sostiene tu criptografía."
-en = "Suaya: protect what holds up your cryptography."
+es = "Suaya: cuida lo que te protege."
+en = "Suaya: protect what protects you."
 
 [[texto]]
 es = "Tamaño máximo de archivo, en MiB (predeterminado: 5)"
@@ -1702,7 +1702,7 @@ en = "Shell"
 
 [[texto]]
 es = "Códigos de salida: 0 éxito; 1 error; 2 se alcanzó el umbral de --fallar-en o --fallar-si-empeora; 3 firma no válida; 4 inventario incompleto."
-en = "Exit codes: 0 success; 1 error; 2 the --fallar-en or --fallar-si-empeora threshold was reached; 3 invalid signature; 4 incomplete inventory."
+en = "Exit codes: 0 success; 1 error; 2 the --fail-on or --fail-if-worse threshold was reached; 3 invalid signature; 4 incomplete inventory."
 
 [[texto]]
 es = "Devuelve código 4 si hay avisos o archivos omitidos; conserva el resultado parcial"
@@ -2940,7 +2940,7 @@ en = "{ubicacion}: the security output exceeds 64 MiB"
 
 [[texto]]
 es = "--llavero: el llavero de certificados solo existe en macOS"
-en = "--llavero: the certificate keychain only exists on macOS"
+en = "--keychain: the certificate keychain only exists on macOS"
 
 [[texto]]
 es = "llave de host ilegible: {e}"

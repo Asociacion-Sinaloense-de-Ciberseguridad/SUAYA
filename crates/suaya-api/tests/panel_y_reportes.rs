@@ -95,6 +95,12 @@ async fn panel_y_openapi_publicos_con_su_politica() {
             .unwrap()
             .starts_with("text/javascript")
     );
+    let (estado, cab, cuerpo) = llamar(&app, "GET", "/panel/emblema.png", None, "").await;
+    assert_eq!(estado, StatusCode::OK);
+    assert_eq!(cab["content-type"], "image/png");
+    assert_eq!(cab["x-content-type-options"], "nosniff");
+    assert!(cuerpo.starts_with(b"\x89PNG\r\n\x1a\n"));
+    assert!(html.contains("/panel/emblema.png"));
     let (estado, _, cuerpo) = llamar(&app, "GET", "/api/v1/openapi.json", None, "").await;
     assert_eq!(estado, StatusCode::OK);
     assert_eq!(json(&cuerpo)["openapi"], "3.1.0");

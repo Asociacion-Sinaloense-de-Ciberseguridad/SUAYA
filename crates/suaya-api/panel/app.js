@@ -3,7 +3,10 @@
 "use strict";
 
 const EN = {
-  "lema": "Cryptographic inventory and post-quantum readiness",
+  "lema": "Cryptographic inventory (CBOM)",
+  "lema2": "From inventory to post-quantum migration",
+  "eslogan": "Protect what protects you.",
+  "pie": "Suaya means \u201cto care for, to protect\u201d in Yoremnokki, the Yoreme Mayo language of Sinaloa.",
   "acceso": "Access", "token": "API token", "conectar": "Connect", "salir": "Sign out",
   "nota-token": "The token is kept only in this tab (sessionStorage) and sent in the Authorization header.",
   "escanear": "Scan", "objetivo": "Target", "perfil": "Profile", "sin-perfil": "No profile",
@@ -32,6 +35,22 @@ function elemento(etiqueta, texto, clase) {
   if (texto !== undefined && texto !== null) e.textContent = String(texto);
   if (clase) e.className = clase;
   return e;
+}
+
+// Etiqueta de color para un nivel (critico, alto...) o un estado (completed, partial...).
+function chip(valor) {
+  const clase = /^[a-z]+$/.test(valor || "") ? "chip " + valor : "chip";
+  return elemento("span", valor, clase);
+}
+
+function metricas(pares) {
+  const contenedor = elemento("div", null, "metricas");
+  for (const [etiqueta, valor, alerta] of pares) {
+    const m = elemento("div", null, alerta ? "metrica alerta" : "metrica");
+    m.append(elemento("span", valor ?? "-", "valor"), elemento("span", etiqueta, "etiqueta"));
+    contenedor.appendChild(m);
+  }
+  return contenedor;
 }
 
 function estado(texto, error) {
@@ -107,7 +126,7 @@ async function listar() {
     const marca = elemento("input"); marca.type = "checkbox"; marca.value = e.id;
     const tdMarca = elemento("td"); tdMarca.appendChild(marca); tr.appendChild(tdMarca);
     tr.appendChild(elemento("td", e.created_at));
-    tr.appendChild(elemento("td", e.status));
+    const tdEstado = elemento("td"); tdEstado.appendChild(chip(e.status)); tr.appendChild(tdEstado);
     const acciones = elemento("td", null, "acciones");
     const resumen = elemento("button", t("resumen", "Resumen"));
     resumen.addEventListener("click", () => mostrarResumen(e.id).catch(fallo));
@@ -127,10 +146,15 @@ async function mostrarResumen(id) {
   d.replaceChildren(elemento("h3", t("resumen", "Resumen") + ": " + r.system + " · " + r.created_at));
   if (r.totals) {
     const p = r.totals.por_prioridad;
-    d.appendChild(tabla(
-      [t("activos", "Activos"), t("criticos", "Críticos"), t("altos", "Altos"), t("protegidos", "Protegidos"), t("vulnerables", "Vulnerables"), t("no-conformes", "No conformes"), t("expuestos", "Expuestos (Mosca)")],
-      [[r.totals.total, p[0], p[1], r.totals.protegidos, r.totals.vulnerables, r.totals.no_conformes ?? "-", r.totals.expuestos_mosca]],
-    ));
+    d.appendChild(metricas([
+      [t("activos", "Activos"), r.totals.total],
+      [t("criticos", "Críticos"), p[0], p[0] > 0],
+      [t("altos", "Altos"), p[1]],
+      [t("protegidos", "Protegidos"), r.totals.protegidos],
+      [t("vulnerables", "Vulnerables"), r.totals.vulnerables],
+      [t("no-conformes", "No conformes"), r.totals.no_conformes ?? "-"],
+      [t("expuestos", "Expuestos (Mosca)"), r.totals.expuestos_mosca, r.totals.expuestos_mosca > 0],
+    ]));
   }
   if (r.urgent.length) {
     d.appendChild(elemento("h4", t("urgentes", "Lo más urgente")));
@@ -176,7 +200,7 @@ async function diagnosticar() {
   d.appendChild(elemento("h4", t("hallazgos", "Hallazgos")));
   d.appendChild(tabla(
     [t("nivel", "Nivel"), t("codigo", "Código"), t("mensaje", "Mensaje")],
-    r.diagnosis.hallazgos.map((h) => [h.nivel, h.codigo, h.mensaje]),
+    r.diagnosis.hallazgos.map((h) => [chip(h.nivel), h.codigo, h.mensaje]),
   ));
   if ((r.diagnosis.recetas || []).length) {
     d.appendChild(elemento("h4", t("como-corregir", "Cómo corregir")));
@@ -221,6 +245,11 @@ function conectado(si) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  // La versión viene de /api/v1/health, que no requiere token.
+  fetch("/api/v1/health", { cache: "no-store", credentials: "omit" })
+    .then((r) => r.json())
+    .then((v) => { $("version").textContent = "v" + v.version; })
+    .catch(() => { /* sin versión visible */ });
   if (ingles) {
     document.documentElement.lang = "en";
     for (const e of document.querySelectorAll("[data-t]")) {

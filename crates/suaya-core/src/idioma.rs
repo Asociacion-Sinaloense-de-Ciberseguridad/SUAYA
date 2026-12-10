@@ -94,7 +94,38 @@ pub fn es_portugues() -> bool {
     actual() == Idioma::Pt
 }
 
-/// Idioma pedido en la línea de órdenes (`--idioma en`) o en `SUAYA_IDIOMA`.
+/// Idioma de una configuración regional POSIX (`en_US.UTF-8`, `pt_BR`, `es`...).
+/// `C`, `POSIX` o un valor vacío no eligen idioma; una lengua distinta del
+/// español y el portugués elige el inglés, más cercano que el español para
+/// quien no lo habla.
+pub fn idioma_de_configuracion_regional(valor: &str) -> Option<Idioma> {
+    let lengua = valor
+        .split(['_', '.', '@', '-'])
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    match lengua.as_str() {
+        "" | "c" | "posix" => None,
+        "es" => Some(Idioma::Es),
+        "pt" => Some(Idioma::Pt),
+        _ => Some(Idioma::En),
+    }
+}
+
+/// Idioma del sistema con la precedencia de POSIX: `LC_ALL`, `LC_MESSAGES` y
+/// `LANG`; la primera variable no vacía decide, aunque sea `C`.
+fn desde_configuracion_regional() -> Option<Idioma> {
+    ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(|v| std::env::var(v).ok())
+        .find(|v| !v.trim().is_empty())
+        .and_then(|v| idioma_de_configuracion_regional(&v))
+}
+
+/// Idioma pedido en la línea de órdenes (`--idioma en` o `--language en`), en
+/// `SUAYA_IDIOMA` o, si no se pidió, el del sistema (`LC_ALL`, `LC_MESSAGES`,
+/// `LANG`). Sin ninguno de ellos, español.
 pub fn desde_entorno<I: IntoIterator<Item = String>>(argumentos: I) -> Idioma {
     let mut previo = String::new();
     for a in argumentos {
@@ -115,6 +146,7 @@ pub fn desde_entorno<I: IntoIterator<Item = String>>(argumentos: I) -> Idioma {
     std::env::var("SUAYA_IDIOMA")
         .ok()
         .and_then(|v| Idioma::interpretar(&v))
+        .or_else(desde_configuracion_regional)
         .unwrap_or(Idioma::Es)
 }
 
@@ -420,6 +452,21 @@ en = "Capability: {capacidad}"
         });
         assert_eq!(Idioma::interpretar("pt-BR"), Some(Idioma::Pt));
         assert_eq!(Idioma::Pt.codigo(), "pt");
+    }
+
+    #[test]
+    fn configuracion_regional_del_sistema() {
+        let f = idioma_de_configuracion_regional;
+        assert_eq!(f("en_US.UTF-8"), Some(Idioma::En));
+        assert_eq!(f("en"), Some(Idioma::En));
+        assert_eq!(f("es_MX.UTF-8"), Some(Idioma::Es));
+        assert_eq!(f("pt_BR.UTF-8"), Some(Idioma::Pt));
+        assert_eq!(f("fr_FR.UTF-8"), Some(Idioma::En));
+        assert_eq!(f("de_DE@euro"), Some(Idioma::En));
+        assert_eq!(f("C"), None);
+        assert_eq!(f("C.UTF-8"), None);
+        assert_eq!(f("POSIX"), None);
+        assert_eq!(f(""), None);
     }
 
     #[test]

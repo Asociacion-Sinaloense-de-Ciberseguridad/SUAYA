@@ -110,8 +110,11 @@ pub fn desde_pkcs8(oid: &str, privada: &[u8]) -> Option<String> {
             // CurvePrivateKey ::= OCTET STRING (la semilla de 32 bytes).
             let (_, o) = parse_der(privada).ok()?;
             let semilla: [u8; 32] = o.as_slice().ok()?.try_into().ok()?;
-            let firmante = ed25519_dalek::SigningKey::from_bytes(&semilla);
-            Some(bytes(firmante.verifying_key().as_bytes()))
+            // La llave pública se deriva de la semilla con AWS-LC, el mismo
+            // proveedor criptográfico del resto de Suaya.
+            use aws_lc_rs::signature::KeyPair;
+            let par = aws_lc_rs::signature::Ed25519KeyPair::from_seed_unchecked(&semilla).ok()?;
+            Some(bytes(par.public_key().as_ref()))
         }
         _ => None,
     }
@@ -143,5 +146,20 @@ mod pruebas {
     fn longitudes_largas() {
         let v = tlv(0x04, &[0u8; 300]);
         assert_eq!(&v[..4], &[0x04, 0x82, 0x01, 0x2C]);
+    }
+
+    #[test]
+    fn ed25519_privada_y_publica_tienen_la_misma_identidad() {
+        // Vector de prueba 1 de RFC 8032: semilla y llave pública.
+        let hex = |t: &str| -> Vec<u8> {
+            (0..t.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&t[i..i + 2], 16).unwrap())
+                .collect()
+        };
+        let semilla = hex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60");
+        let publica = hex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a");
+        let privada = tlv(0x04, &semilla);
+        assert_eq!(desde_pkcs8(OID_ED25519, &privada), Some(bytes(&publica)));
     }
 }

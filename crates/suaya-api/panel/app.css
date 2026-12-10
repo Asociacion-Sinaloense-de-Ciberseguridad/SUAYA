@@ -1,22 +1,37 @@
+/* Colores tomados del logotipo de Suaya: azul marino, morado y azul del escudo,
+   guinda del bordado. El emblema es transparente con el venado en azul marino:
+   siempre va sobre la insignia clara. */
 :root {
-  --fondo: #f6f4ef;
+  --marino: #0d1b3e;
+  --morado: #4a1a90;
+  --azul: #0a7fc8;
+  --guinda: #800a22;
+  --fondo: #f4f3f9;
   --papel: #ffffff;
-  --texto: #1d2321;
-  --suave: #5b6461;
-  --linea: #d9d5cc;
-  --acento: #1f6f5c;
-  --peligro: #a3322c;
+  --texto: #0d1b3e;
+  --suave: #586070;
+  --linea: #e1deeb;
+  --acento: #4a1a90;
+  --acento2: #0a7fc8;
+  --peligro: #a01020;
+  --ok: #0f7a43;
+  --aviso: #9a6b00;
+  --sombra: 0 1px 2px rgba(13, 27, 62, .06), 0 6px 18px rgba(13, 27, 62, .06);
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #151918;
-    --papel: #1d2321;
-    --texto: #e8ebe9;
-    --suave: #a7b0ad;
-    --linea: #34403c;
-    --acento: #5fbfa5;
-    --peligro: #e2827b;
+    --fondo: #0b0f1e;
+    --papel: #141a2e;
+    --texto: #e6e9f2;
+    --suave: #a4abbd;
+    --linea: #283052;
+    --acento: #a88bf0;
+    --acento2: #5bb6f0;
+    --peligro: #f08a8a;
+    --ok: #5fd39a;
+    --aviso: #f2c94c;
+    --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
   }
 }
 * { box-sizing: border-box; }
@@ -26,42 +41,168 @@ body {
   color: var(--texto);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-header, main { max-width: 1100px; margin: 0 auto; padding: 16px; }
-header h1 { margin: 8px 0 0; font-size: 26px; }
-header p { margin: 0; color: var(--suave); }
+
+/* Encabezado con la marca. */
+header.marca {
+  background: linear-gradient(120deg, var(--marino) 0%, var(--morado) 55%, var(--azul) 100%);
+  color: #fff;
+}
+.marca-contenido {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 22px 16px 12px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.insignia {
+  width: 76px;
+  height: 76px;
+  border-radius: 18px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+  flex: none;
+}
+.insignia img { width: 66px; height: 66px; }
+.titulos { flex: 1 1 280px; }
+header h1 { margin: 0; font-size: 32px; font-weight: 900; letter-spacing: .08em; line-height: 1.1; }
+.version { font: 12px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0; opacity: .75; vertical-align: middle; }
+.lema { margin: 2px 0 0; font-weight: 600; }
+.lema2 { margin: 0; opacity: .85; font-size: 14px; }
+.eslogan {
+  margin: 0;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .35);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 14px;
+}
+/* Greca de rombos, como el bordado del venado. */
+.greca {
+  max-width: 1100px;
+  margin: 0 auto;
+  height: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='12'%3E%3Cpath d='M7 1.5 11.5 6 7 10.5 2.5 6Z' fill='none' stroke='white' stroke-opacity='.28' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: 16px 2px;
+  background-clip: content-box;
+  padding: 0 16px 8px;
+}
+
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
 section {
   background: var(--papel);
   border: 1px solid var(--linea);
-  border-radius: 10px;
-  padding: 16px;
+  border-radius: 14px;
+  padding: 18px;
   margin: 0 0 16px;
+  box-shadow: var(--sombra);
 }
-h2 { margin: 0 0 12px; font-size: 18px; }
-h3 { font-size: 16px; margin: 16px 0 8px; }
-h4 { font-size: 14px; margin: 12px 0 6px; color: var(--suave); }
+h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2::before {
+  content: "";
+  width: 5px;
+  height: 20px;
+  border-radius: 3px;
+  background: linear-gradient(var(--morado), var(--azul));
+}
+h3 { font-size: 16px; margin: 18px 0 8px; }
+h4 { font-size: 14px; margin: 14px 0 6px; color: var(--suave); }
 .fila, form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 label { display: inline-flex; gap: 6px; align-items: center; }
 input, select, button {
   font: inherit;
-  padding: 6px 10px;
+  padding: 7px 12px;
   border: 1px solid var(--linea);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--papel);
   color: var(--texto);
 }
-button { background: var(--acento); color: #fff; border-color: var(--acento); cursor: pointer; }
-button.peligro { background: transparent; color: var(--peligro); border-color: var(--peligro); }
-.acciones button { margin-right: 6px; padding: 3px 8px; }
+input:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 2px solid var(--acento2);
+  outline-offset: 2px;
+}
+button {
+  background: linear-gradient(90deg, var(--morado), var(--azul));
+  color: #fff;
+  border-color: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.1); }
+button.secundario, .acciones button {
+  background: transparent;
+  color: var(--acento);
+  border-color: var(--acento);
+  font-weight: 500;
+}
+button.peligro, .acciones button.peligro { background: transparent; color: var(--peligro); border-color: var(--peligro); }
+.acciones button { margin-right: 6px; padding: 3px 10px; font-size: 13px; }
 .nota { color: var(--suave); font-size: 13px; margin: 8px 0 0; }
 .tabla { overflow-x: auto; margin: 8px 0; }
 table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linea); vertical-align: top; }
-th { color: var(--suave); font-weight: 600; font-size: 13px; }
-pre { white-space: pre-wrap; background: var(--fondo); padding: 10px; border-radius: 6px; overflow-x: auto; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { color: var(--suave); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+tbody tr:hover { background: color-mix(in srgb, var(--acento) 5%, transparent); }
+pre { white-space: pre-wrap; background: var(--fondo); padding: 12px; border-radius: 8px; overflow-x: auto; }
 .receta { font-weight: 600; margin: 10px 0 4px; }
+
+/* Indicadores del resumen. */
+.metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 8px 0; }
+.metrica {
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--acento) 4%, var(--papel));
+}
+.metrica .valor { display: block; font-size: 26px; font-weight: 800; line-height: 1.2; }
+.metrica .etiqueta { color: var(--suave); font-size: 12px; }
+.metrica.alerta { border-color: var(--peligro); }
+.metrica.alerta .valor { color: var(--peligro); }
+
+/* Etiquetas de nivel y de estado. */
+.chip {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--suave);
+  background: color-mix(in srgb, var(--suave) 14%, transparent);
+  white-space: nowrap;
+}
+.chip.critico, .chip.failed { color: var(--peligro); background: color-mix(in srgb, var(--peligro) 14%, transparent); }
+.chip.alto { color: #c2410c; background: color-mix(in srgb, #ea580c 16%, transparent); }
+.chip.medio, .chip.partial { color: var(--aviso); background: color-mix(in srgb, var(--aviso) 16%, transparent); }
+.chip.bajo { color: var(--acento2); background: color-mix(in srgb, var(--acento2) 14%, transparent); }
+.chip.completed { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+@media (prefers-color-scheme: dark) {
+  .chip.alto { color: #fb923c; }
+}
+
 #estado { min-height: 1.5em; }
 #estado.error { color: var(--peligro); }
+footer {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 16px 28px;
+  color: var(--suave);
+  font-size: 13px;
+  text-align: center;
+}
 @media (max-width: 600px) {
   .fila, form { flex-direction: column; align-items: stretch; }
   label { flex-direction: column; align-items: stretch; }
+  .marca-contenido { flex-direction: column; align-items: flex-start; }
 }

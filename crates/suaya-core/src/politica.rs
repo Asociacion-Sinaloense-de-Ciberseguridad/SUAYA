@@ -45,6 +45,14 @@ const PERFILES_EMBEBIDOS: &[(&str, &str)] = &[
     ),
 ];
 
+/// Alias en inglés de los perfiles con identificador en español: (alias, id).
+/// El CBOM registra siempre el identificador, no el alias.
+pub const ALIAS_PERFILES: &[(&str, &str)] = &[
+    ("eu-roadmap", "ue-hoja-de-ruta"),
+    ("uk-ncsc", "ncsc-reino-unido"),
+    ("template", "plantilla"),
+];
+
 /// Estado de un activo frente a un perfil.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -187,27 +195,37 @@ impl Regla {
 
 impl Perfil {
     pub fn desde_texto(texto: &str) -> Result<Self, String> {
-        toml::from_str(texto).map_err(|e| format!("perfil inválido: {e}"))
+        toml::from_str(texto).map_err(|e| crate::t!("perfil inválido: {e}", "invalid profile: {e}"))
     }
 
-    /// Carga un perfil incrustado por su identificador o un archivo TOML.
+    /// Carga un perfil incrustado por su identificador (o su alias en inglés)
+    /// o un archivo TOML.
     pub fn cargar(id_o_ruta: &str) -> Result<Self, String> {
-        if let Some((_, t)) = PERFILES_EMBEBIDOS.iter().find(|(id, _)| *id == id_o_ruta) {
+        let id = ALIAS_PERFILES
+            .iter()
+            .find(|(alias, _)| *alias == id_o_ruta)
+            .map_or(id_o_ruta, |(_, id)| *id);
+        if let Some((_, t)) = PERFILES_EMBEBIDOS.iter().find(|(i, _)| *i == id) {
             return Self::desde_texto(t);
         }
         let ruta = Path::new(id_o_ruta);
         if ruta.exists() {
-            let t = std::fs::read_to_string(ruta)
-                .map_err(|e| format!("no se pudo leer {id_o_ruta}: {e}"))?;
+            let t = std::fs::read_to_string(ruta).map_err(|e| {
+                crate::t!(
+                    "no se pudo leer {id_o_ruta}: {e}",
+                    "could not read {id_o_ruta}: {e}"
+                )
+            })?;
             return Self::desde_texto(&t);
         }
-        Err(format!(
-            "perfil desconocido: {id_o_ruta} (incluidos: {})",
-            PERFILES_EMBEBIDOS
-                .iter()
-                .map(|(id, _)| *id)
-                .collect::<Vec<_>>()
-                .join(", ")
+        let incluidos = PERFILES_EMBEBIDOS
+            .iter()
+            .map(|(id, _)| *id)
+            .collect::<Vec<_>>()
+            .join(", ");
+        Err(crate::t!(
+            "perfil desconocido: {id_o_ruta} (incluidos: {incluidos})",
+            "unknown profile: {id_o_ruta} (bundled: {incluidos}; English aliases: eu-roadmap, uk-ncsc, template)"
         ))
     }
 

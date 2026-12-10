@@ -48,14 +48,16 @@ Copie los resultados con `ditto --norsrc --noextattr`. Por la misma razón, una 
 
 ## La aplicación
 
+Desde la 1.8 la ventana lleva el emblema y los colores del logotipo de Suaya, y el ícono de la app y del DMG es el mismo emblema. Arriba elige la sección (**Inventario** o **Diagnóstico de red**); al cambiar de sección no se pierden los resultados ni se detiene un trabajo en curso.
+
 ### Inventario
 
 1. **Elegir archivo o carpeta**: el objetivo del escaneo. **Quitar** lo deja vacío si solo quiere el llavero.
 2. **Perfil**: NIST IR 8547, CNSA 2.0, Unión Europea, Reino Unido (NCSC), Canadá (CCCS) o PCI DSS v4.0.1, para evaluar el cumplimiento. Sin perfil, solo se clasifica.
 3. **Organización (TOML)…**: el archivo de contexto con sistemas, responsables, desigualdad de Mosca y excepciones (ejemplo en [ejemplos/suaya-organizacion.toml](ejemplos/suaya-organizacion.toml)).
 4. **Incluir el llavero de macOS**: agrega los certificados de las raíces del sistema y de los llaveros del sistema y del usuario. Suaya nunca lee llaves privadas ni pide la contraseña del llavero.
-5. **Escanear**. El resumen muestra los activos y los críticos; la lista, cada activo.
-6. **Exportar CBOM**, **HTML**, **CSV** o **SARIF**. Los archivos se escriben de forma atómica con permisos 0600 y sin heredar las ACL de la carpeta de destino.
+5. **Escanear**. Los indicadores muestran los activos, los críticos y si la cobertura fue completa o con avisos; la lista, cada activo.
+6. **Exportar** abre el menú para guardar el CBOM, el reporte HTML, el inventario CSV o los hallazgos SARIF. Los archivos se escriben de forma atómica con permisos 0600 y sin heredar las ACL de la carpeta de destino.
 
 **Cancelar** detiene el escaneo y **Limpiar** borra el inventario de la sesión; ninguno de los dos permite que un escaneo anterior vuelva a llenar la pantalla. Si el resultado es parcial (archivos omitidos o avisos), la app lo indica: revise con la CLI antes de concluir que no hay riesgo.
 
@@ -63,7 +65,7 @@ Copie los resultados con `ditto --norsrc --noextattr`. Por la misma razón, una 
 
 1. Escriba uno o más servicios separados por espacios o comas (hasta 20): `www.ejemplo.mx`, `smtp://correo.ejemplo.mx`, `ssh://bastion:22`, `ike://vpn.ejemplo.mx`, `dns://ejemplo.mx`, `oidc://login.ejemplo.mx`, `saml://idp.ejemplo.mx/ruta/metadata.xml`.
 2. Opcional: **Autoridad propia (PEM)…** para validar certificados de una PKI interna.
-3. **Diagnosticar**. Cada servicio muestra un indicador de su hallazgo más grave y, al desplegarlo:
+3. **Diagnosticar**. Cada servicio muestra una etiqueta de color con su hallazgo más grave (verde si no tiene hallazgos) y, al desplegarlo:
    - conectividad por dirección;
    - intercambio de llaves TLS, SSH o IKEv2;
    - certificados;

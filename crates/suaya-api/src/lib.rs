@@ -352,6 +352,7 @@ pub fn router(state: AppState) -> Router {
         .route("/panel", get(panel_html))
         .route("/panel/app.js", get(panel_js))
         .route("/panel/app.css", get(panel_css))
+        .route("/panel/emblema.png", get(panel_emblema))
         .layer(DefaultBodyLimit::max(4096))
         .layer(middleware::from_fn(headers))
         .with_state(state)
@@ -752,6 +753,17 @@ async fn panel_js() -> Response {
 }
 async fn panel_css() -> Response {
     static_file("text/css; charset=utf-8", include_str!("../panel/app.css"))
+}
+/// Emblema de Suaya (escudo sin texto) para el encabezado y el ícono de la pestaña.
+async fn panel_emblema() -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, "image/png"),
+            (header::CONTENT_SECURITY_POLICY, CSP_PANEL),
+        ],
+        include_bytes!("../panel/emblema.png").as_slice(),
+    )
+        .into_response()
 }
 async fn delete(
     State(state): State<AppState>,

@@ -12,3 +12,15 @@ vulnerabilities:
       una imagen corregida, actualizar su resumen en el Dockerfile y retirar
       esta excepción.
     expired_at: 2026-12-15
+  - id: CVE-2026-136270
+    statement: >-
+      glibc (libc6) pasa OUTPUT_CHARSET sin sanear a programas setuid
+      (AT_SECURE): escalada local que exige un programa setuid y controlar el
+      entorno. La imagen final no tiene archivos setuid ni setgid ni
+      intérprete de órdenes (verificado en las capas de distroless
+      cc-debian12:nonroot, resumen 9dac0a79...); solo ejecuta
+      /usr/local/bin/suaya, sin setuid, como usuario nonroot. La última
+      publicación de distroless aún trae 2.36-9+deb12u14; Debian lo corrigió
+      en 2.36-9+deb12u15 (DLA-4975-1). Al publicarse una imagen corregida,
+      actualizar su resumen en el Dockerfile y retirar esta excepción.
+    expired_at: 2027-01-09

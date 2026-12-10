@@ -8,9 +8,11 @@ Lo siguiente solo cambia de forma incompatible en una versión mayor (2.0.0):
 
 ### Línea de órdenes
 
-- Los nombres de las órdenes y sus alias en inglés: `escanear` (`scan`), `sondear` (`probe`), `diagnosticar` (`diagnose`), `kubernetes` (`k8s`), `reporte` (`report`), `comparar` (`diff`), `importar` (`import`), `perfiles` (`profiles`), `llaves` (`keygen`), `firmar` (`sign`), `verificar` (`verify`), `conocimiento` (`knowledge`), `tendencias` (`trends`, desde 1.7), y las órdenes auxiliares `completado` y `manual`.
-- Los nombres y el significado de las opciones documentadas en `suaya <orden> --ayuda`. Se pueden agregar opciones nuevas; una opción existente no se elimina ni cambia de significado.
+- Los nombres de las órdenes y sus alias en inglés: `escanear` (`scan`), `sondear` (`probe`), `diagnosticar` (`diagnose`), `kubernetes` (`k8s`), `reporte` (`report`), `comparar` (`diff`), `importar` (`import`), `perfiles` (`profiles`), `llaves` (`keygen`), `firmar` (`sign`), `verificar` (`verify`), `conocimiento` (`knowledge`), `tendencias` (`trends`, desde 1.7), y las órdenes auxiliares `completado` (`completions`, desde 1.8) y `manual`. Desde 1.8, con la interfaz en inglés la ayuda muestra el nombre inglés como principal; los dos nombres se aceptan siempre.
+- Los nombres y el significado de las opciones documentadas en `suaya <orden> --ayuda`. Se pueden agregar opciones nuevas; una opción existente no se elimina ni cambia de significado. Desde 1.8 cada opción tiene además un nombre en inglés (`--salida` y `--output`, `--perfil` y `--profile`, `--fallar-en` y `--fail-on`...; la lista completa está en `OPCIONES_EN`, en `crates/suaya-cli/src/main.rs`), que forma parte de este contrato; los dos nombres se aceptan en cualquier idioma.
+- Los identificadores de los perfiles incluidos y, desde 1.8, sus alias en inglés: `eu-roadmap` (`ue-hoja-de-ruta`), `uk-ncsc` (`ncsc-reino-unido`) y `template` (`plantilla`). El CBOM registra siempre el identificador.
 - Los esquemas de objetivo de red: `tls://`, `ssh://`, `smtp://`, `imap://`, `pop3://`, `ldap://`, `postgres://`, `mysql://` y, desde 1.7, `ike://`, `ftp://`, `xmpp://`, `rdp://`, `dns://`, `oidc://` y `saml://`.
+- El orden con que se elige el idioma: `--idioma` (o `--language`), `SUAYA_IDIOMA` y, desde 1.8, la configuración regional del sistema (`LC_ALL`, `LC_MESSAGES`, `LANG`); sin ninguno, español.
 - Las variables de entorno `SUAYA_IDIOMA` (`es`, `en` y, desde 1.7, `pt`), `SUAYA_CLAVE_FIRMA`, `SUAYA_REGISTRO_USUARIO`, `SUAYA_REGISTRO_CLAVE`, `SUAYA_FECHA` y, desde 1.7, `SUAYA_CLAVE_ALMACEN` y `SUAYA_DNS`.
 
 ### Códigos de salida

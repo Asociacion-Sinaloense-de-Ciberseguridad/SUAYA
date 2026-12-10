@@ -42,6 +42,8 @@ enum Exportacion { case cbom, html, csv, sarif }
     @Published var keychain = false
     @Published var components: [String] = []
     @Published var critical = 0
+    /// nil antes de escanear; false si el motor terminó con avisos.
+    @Published var completo: Bool?
     @Published var cbom: Data?
     @Published var html: Data?
     @Published var csv: Data?
@@ -70,7 +72,7 @@ enum Exportacion { case cbom, html, csv, sarif }
         status = "Escaneo cancelado."
     }
     func clear() {
-        cancel(); cbom = nil; html = nil; csv = nil; sarif = nil; components = []; critical = 0
+        cancel(); cbom = nil; html = nil; csv = nil; sarif = nil; components = []; critical = 0; completo = nil
         status = "Inventario borrado de la sesión."
     }
     func scan() {
@@ -79,7 +81,7 @@ enum Exportacion { case cbom, html, csv, sarif }
             status = "El paquete no contiene el motor SUAYA. Reinstala la aplicación."; return
         }
         let id = UUID(); generation = id
-        busy = true; cbom = nil; html = nil; csv = nil; sarif = nil; components = []; critical = 0
+        busy = true; cbom = nil; html = nil; csv = nil; sarif = nil; components = []; critical = 0; completo = nil
         status = target.map { "Analizando \($0.lastPathComponent)…" } ?? "Analizando el llavero…"
         let (target, profile, organization, keychain) = (self.target, self.profile, self.organization, self.keychain)
         let proc = Process(); let job = ScanJob(); self.job = job
@@ -130,7 +132,7 @@ enum Exportacion { case cbom, html, csv, sarif }
                 DispatchQueue.main.async {
                     guard let self, self.generation == id else { return }
                     self.cbom = bytes; self.html = reportBytes; self.csv = csvBytes; self.sarif = sarifBytes
-                    self.components = names; self.critical = count
+                    self.components = names; self.critical = count; self.completo = !warnings
                     self.busy = false; self.job = nil
                     self.status = warnings ? "Inventario generado con avisos. Consulta el reporte y la CLI antes de concluir cobertura completa." : "Inventario generado: \(names.count) activos, \(count) críticos."
                 }
@@ -225,8 +227,9 @@ func colorNivel(_ nivel: String?) -> Color {
     switch nivel {
     case "critico": return .red
     case "alto": return .orange
-    case "medio": return .yellow
+    case "medio": return Marca.ambar
     case "bajo": return .blue
+    case nil: return .green
     default: return .secondary
     }
 }
@@ -383,14 +386,14 @@ struct DiagnosisRow: View {
                 Divider()
                 ForEach(d.hallazgos, id: \.self) { h in
                     HStack(alignment: .firstTextBaseline) {
-                        Text(etiquetaNivel(h.nivel)).font(.caption.bold()).foregroundColor(colorNivel(h.nivel)).frame(width: 64, alignment: .leading)
+                        Nivel(nivel: h.nivel).frame(width: 86, alignment: .leading)
                         Text(h.codigo).font(.caption.monospaced()).frame(width: 170, alignment: .leading)
                         Text(h.mensaje)
                     }
                 }
                 if let recetas = d.recetas, !recetas.isEmpty {
                     Divider()
-                    Text("Cómo corregir").font(.callout.bold())
+                    Label("Cómo corregir", systemImage: "wrench.and.screwdriver").font(.callout.bold()).foregroundStyle(Marca.acento)
                     ForEach(recetas, id: \.self) { r in
                         Text("\(r.titulo) (\(r.hallazgos.joined(separator: ", ")))").bold()
                         ForEach(Array(r.pasos.enumerated()), id: \.offset) { i, paso in Text("  \(i + 1). \(paso)") }
@@ -402,101 +405,333 @@ struct DiagnosisRow: View {
                 Circle().fill(colorNivel(d.peor)).frame(width: 10, height: 10)
                 Text(d.objetivo).font(.headline)
                 Spacer()
-                if let g = d.tls?.moderno.grupo { Text(g).font(.caption.monospaced()) }
-                Text(d.peor.map(etiquetaNivel) ?? "SIN HALLAZGOS").font(.caption.bold()).foregroundColor(colorNivel(d.peor))
+                if let g = d.tls?.moderno.grupo { Text(g).font(.caption.monospaced()).foregroundStyle(.secondary) }
+                Nivel(nivel: d.peor)
             }
         }
     }
 }
+
+// MARK: - Identidad visual
+
+/// Colores y recursos tomados del logotipo de Suaya.
+enum Marca {
+    static func nscolor(_ hex: UInt32) -> NSColor {
+        NSColor(srgbRed: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255,
+                blue: CGFloat(hex & 0xff) / 255, alpha: 1)
+    }
+    /// Color que cambia entre la apariencia clara y la oscura.
+    static func adaptable(_ claro: UInt32, _ oscuro: UInt32) -> Color {
+        Color(nsColor: NSColor(name: nil) { apariencia in
+            apariencia.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? nscolor(oscuro) : nscolor(claro)
+        })
+    }
+    static let marino = Color(nsColor: nscolor(0x0D1B3E))
+    static let morado = Color(nsColor: nscolor(0x4A1A90))
+    static let azul = Color(nsColor: nscolor(0x0A7FC8))
+    /// Acento de controles y títulos: el morado del escudo, más claro en modo oscuro.
+    static let acento = adaptable(0x4A1A90, 0xA88BF0)
+    static let tinta = adaptable(0x0D1B3E, 0xE6E9F2)
+    static let ambar = adaptable(0x9A6B00, 0xF2C94C)
+    static let degradado = LinearGradient(colors: [marino, morado, azul], startPoint: .topLeading, endPoint: .bottomTrailing)
+    /// Emblema sin texto, incluido en Contents/Resources por empaquetado/build-macos.sh.
+    static let emblema: NSImage? = Bundle.main.image(forResource: "emblema")
+    static var version: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String).map { "v\($0)" } ?? ""
+    }
+}
+
+/// El emblema sobre una placa clara: el venado es azul marino y se perdería en fondos oscuros.
+struct Insignia: View {
+    var lado: CGFloat = 84
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: lado * 0.24, style: .continuous).fill(Color.white)
+                .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
+            if let imagen = Marca.emblema {
+                Image(nsImage: imagen).resizable().interpolation(.high).aspectRatio(contentMode: .fit).padding(lado * 0.07)
+            } else {
+                Image(systemName: "shield.lefthalf.filled").font(.system(size: lado * 0.5)).foregroundStyle(Marca.degradado)
+            }
+        }
+        .frame(width: lado, height: lado)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Greca de rombos, como el bordado del venado.
+struct Greca: View {
+    var color = Color.white.opacity(0.24)
+    var body: some View {
+        Canvas { contexto, tamano in
+            let paso: CGFloat = 14, radio: CGFloat = 4.5, y = tamano.height / 2
+            var x = paso / 2
+            while x < tamano.width {
+                var rombo = Path()
+                rombo.move(to: CGPoint(x: x, y: y - radio))
+                rombo.addLine(to: CGPoint(x: x + radio, y: y))
+                rombo.addLine(to: CGPoint(x: x, y: y + radio))
+                rombo.addLine(to: CGPoint(x: x - radio, y: y))
+                rombo.closeSubpath()
+                contexto.stroke(rombo, with: .color(color), lineWidth: 1.5)
+                x += paso
+            }
+        }
+        .frame(height: 12)
+        .accessibilityHidden(true)
+    }
+}
+
+struct Encabezado: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 18) {
+                Insignia(lado: 84)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("SUAYA").font(.system(size: 34, weight: .heavy)).kerning(3)
+                        Text(Marca.version).font(.caption.monospaced()).opacity(0.75)
+                    }
+                    Text("Inventario criptográfico (CBOM)").font(.headline)
+                    Text("Del inventario a la migración poscuántica").font(.subheadline).opacity(0.85)
+                }
+                Spacer(minLength: 12)
+                Text("Cuida lo que te protege.")
+                    .font(.callout.weight(.semibold)).italic()
+                    .padding(.horizontal, 14).padding(.vertical, 7)
+                    .background(Capsule().fill(Color.white.opacity(0.14)))
+                    .overlay(Capsule().stroke(Color.white.opacity(0.35)))
+            }
+            .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 8)
+            Greca().padding(.horizontal, 20).padding(.bottom, 8)
+        }
+        .foregroundColor(.white)
+        .background(Marca.degradado)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+struct Tarjeta<Contenido: View>: View {
+    let titulo: String
+    let icono: String
+    @ViewBuilder let contenido: () -> Contenido
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(titulo, systemImage: icono).font(.headline).foregroundStyle(Marca.acento)
+            contenido()
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(nsColor: .controlBackgroundColor)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.primary.opacity(0.08)))
+    }
+}
+
+struct Indicador: View {
+    let valor: String
+    let etiqueta: String
+    let icono: String
+    var color = Marca.tinta
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icono).font(.title2).foregroundStyle(color).frame(width: 30)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(valor).font(.system(size: 24, weight: .bold, design: .rounded)).foregroundStyle(color)
+                Text(etiqueta).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(color.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(color.opacity(0.18)))
+    }
+}
+
+struct Nivel: View {
+    let nivel: String?
+    var body: some View {
+        Text(nivel.map(etiquetaNivel) ?? "SIN HALLAZGOS")
+            .font(.caption2.weight(.bold))
+            .padding(.horizontal, 7).padding(.vertical, 2)
+            .foregroundStyle(colorNivel(nivel))
+            .background(Capsule().fill(colorNivel(nivel).opacity(0.15)))
+    }
+}
+
+struct LineaEstado: View {
+    let texto: String
+    let ocupado: Bool
+    var body: some View {
+        HStack(spacing: 8) {
+            if ocupado { ProgressView().controlSize(.small) } else { Image(systemName: "info.circle").foregroundStyle(.secondary) }
+            Text(texto).textSelection(.enabled)
+        }
+        .font(.callout)
+    }
+}
+
+struct Vacio: View {
+    let texto: String
+    var body: some View {
+        VStack(spacing: 12) {
+            Insignia(lado: 64).opacity(0.55)
+            Text(texto).multilineTextAlignment(.center).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 440)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 24)
+    }
+}
+
+// MARK: - Vistas
 
 struct DiagnosisView: View {
-    @StateObject private var model = DiagnosisModel()
+    @ObservedObject var model: DiagnosisModel
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                TextField("www.ejemplo.mx  ssh://bastion:22  ike://vpn.ejemplo.mx  dns://ejemplo.mx  oidc://login.ejemplo.mx", text: $model.input)
-                    .textFieldStyle(.roundedBorder).disabled(model.busy).onSubmit { model.run() }
-                Button("Diagnosticar") { model.run() }.disabled(model.targets.isEmpty || model.busy).keyboardShortcut(.return)
-                if model.busy { Button("Cancelar") { model.cancel() } }
+        VStack(alignment: .leading, spacing: 14) {
+            Tarjeta(titulo: "Servicios a diagnosticar", icono: "network") {
+                HStack(spacing: 10) {
+                    TextField("www.ejemplo.mx  ssh://bastion:22  ike://vpn.ejemplo.mx  dns://ejemplo.mx  oidc://login.ejemplo.mx", text: $model.input)
+                        .textFieldStyle(.roundedBorder).disabled(model.busy).onSubmit { model.run() }
+                    if model.busy { Button("Cancelar") { model.cancel() } }
+                    Button { model.run() } label: { Label("Diagnosticar", systemImage: "stethoscope") }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .disabled(model.targets.isEmpty || model.busy).keyboardShortcut(.return)
+                }
+                HStack(spacing: 10) {
+                    Button("Autoridad propia (PEM)…") { model.chooseAuthority() }.disabled(model.busy)
+                    Text(model.authority?.lastPathComponent ?? "Autoridades del sistema").foregroundStyle(.secondary).lineLimit(1)
+                    if model.authority != nil { Button("Quitar") { model.authority = nil }.disabled(model.busy) }
+                    Spacer()
+                    Button { model.export() } label: { Label("Exportar JSON", systemImage: "square.and.arrow.up") }
+                        .disabled(model.json == nil)
+                }
+                LineaEstado(texto: model.status, ocupado: model.busy)
             }
-            HStack {
-                Button("Autoridad propia (PEM)…") { model.chooseAuthority() }.disabled(model.busy)
-                Text(model.authority?.lastPathComponent ?? "Autoridades del sistema").foregroundColor(.secondary).lineLimit(1)
-                if model.authority != nil { Button("Quitar") { model.authority = nil }.disabled(model.busy) }
-                Spacer()
-                Button("Exportar JSON") { model.export() }.disabled(model.json == nil)
+            Tarjeta(titulo: "Resultados", icono: "checklist") {
+                if model.results.isEmpty {
+                    Vacio(texto: "Aún no hay diagnósticos. Escribe uno o más servicios y pulsa Diagnosticar.")
+                } else {
+                    List(model.results) { d in DiagnosisRow(d: d) }
+                        .listStyle(.inset)
+                }
             }
-            if model.busy { ProgressView().progressViewStyle(.linear) }
-            Text(model.status).textSelection(.enabled)
-            List(model.results) { d in DiagnosisRow(d: d) }
             Text("Diagnostique solo sistemas que administre o que tenga autorización expresa para evaluar. No se envían datos de aplicación.")
-                .font(.caption).foregroundColor(.secondary)
+                .font(.caption).foregroundStyle(.secondary)
         }
-        .onDisappear { model.cancel() }
     }
 }
 
+enum Seccion: Hashable { case inventario, diagnostico }
+
+/// Sección visible. Es un objeto observable y no @State: el swiftc de Command
+/// Line Tools no incluye el complemento de macros de SwiftUI.
+@MainActor final class Navegacion: ObservableObject { @Published var seccion = Seccion.inventario }
+
 struct ContentView: View {
+    // Los modelos viven aquí para conservar resultados y trabajos al cambiar de sección.
+    @StateObject private var inventario = ScanModel()
+    @StateObject private var diagnostico = DiagnosisModel()
+    @StateObject private var navegacion = Navegacion()
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Image(systemName: "shield.lefthalf.filled").font(.largeTitle).foregroundColor(.teal)
-                VStack(alignment: .leading) {
-                    Text("SUAYA 1.7").font(.largeTitle.bold())
-                    Text("Inventario criptográfico, diagnóstico de red y preparación poscuántica").foregroundColor(.secondary)
-                }
-                Spacer()
+            Encabezado()
+            Picker("Sección", selection: $navegacion.seccion) {
+                Label("Inventario", systemImage: "square.stack.3d.up").tag(Seccion.inventario)
+                Label("Diagnóstico de red", systemImage: "network").tag(Seccion.diagnostico)
             }
-            TabView {
-                InventoryView().padding(.top, 8).tabItem { Text("Inventario") }
-                DiagnosisView().padding(.top, 8).tabItem { Text("Diagnóstico de red") }
+            .pickerStyle(.segmented).labelsHidden().fixedSize()
+            switch navegacion.seccion {
+            case .inventario: InventoryView(model: inventario)
+            case .diagnostico: DiagnosisView(model: diagnostico)
             }
-        }.padding(24).frame(minWidth: 900, minHeight: 620)
+        }
+        .padding(20)
+        .frame(minWidth: 960, minHeight: 700)
+        .tint(Marca.acento)
+        .onDisappear { inventario.cancel(); diagnostico.cancel() }
     }
 }
 
 struct InventoryView: View {
-    @StateObject private var model = ScanModel()
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Button("Elegir archivo o carpeta") { model.choose() }.disabled(model.busy)
-                Text(model.target?.path ?? "Sin objetivo seleccionado").lineLimit(1).truncationMode(.middle)
-                if model.target != nil { Button("Quitar") { model.target = nil }.disabled(model.busy) }
-                Spacer()
-                Button("Escanear") { model.scan() }.disabled(!model.canScan).keyboardShortcut(.return)
-                if model.busy { Button("Cancelar") { model.cancel() } }
-            }
-            HStack {
-                Picker("Perfil", selection: $model.profile) {
-                    ForEach(perfiles, id: \.0) { id, nombre in Text(nombre).tag(id) }
-                }.frame(maxWidth: 280).disabled(model.busy)
-                Button("Organización (TOML)…") { model.chooseOrganization() }.disabled(model.busy)
-                Text(model.organization?.lastPathComponent ?? "Sin contexto").foregroundColor(.secondary).lineLimit(1)
-                if model.organization != nil { Button("Quitar") { model.organization = nil }.disabled(model.busy) }
-                Spacer()
-                Toggle("Incluir el llavero de macOS", isOn: $model.keychain).disabled(model.busy)
-                    .help("Agrega los certificados del llavero (raíces del sistema, llavero del sistema y del usuario). Nunca lee llaves privadas.")
-            }
-            if model.busy { ProgressView().progressViewStyle(.linear) }
-            Text(model.status).textSelection(.enabled)
-            HStack {
-                Text("\(model.components.count) activos").font(.headline)
-                Text("\(model.critical) críticos").foregroundColor(model.critical > 0 ? .red : .secondary)
-                Spacer()
-                Button("Exportar CBOM") { model.export(.cbom) }.disabled(model.cbom == nil)
-                Button("Exportar HTML") { model.export(.html) }.disabled(model.html == nil)
-                Button("Exportar CSV") { model.export(.csv) }.disabled(model.csv == nil)
-                Button("Exportar SARIF") { model.export(.sarif) }.disabled(model.sarif == nil)
-                Button("Limpiar") { model.clear() }
-            }
-            List(Array(model.components.enumerated()), id: \.offset) { _, name in Text(name).textSelection(.enabled) }
-            Text("RSA, ECC y DH requieren evaluación de migración poscuántica independientemente de su tamaño. La clasificación y evidencia están en el reporte.")
-                .font(.caption).foregroundColor(.secondary)
+    @ObservedObject var model: ScanModel
+    var cobertura: (String, String, Color) {
+        switch model.completo {
+        case .some(true): return ("Completa", "checkmark.seal.fill", .green)
+        case .some(false): return ("Con avisos", "exclamationmark.bubble.fill", Marca.ambar)
+        case .none: return ("Sin escanear", "seal", Marca.tinta)
         }
-        .onDisappear { model.cancel() }
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Tarjeta(titulo: "Qué inventariar", icono: "folder.badge.gearshape") {
+                HStack(spacing: 10) {
+                    Image(systemName: model.target == nil ? "folder" : "folder.fill").foregroundStyle(.secondary)
+                    Text(model.target?.path ?? "Sin objetivo seleccionado").lineLimit(1).truncationMode(.middle)
+                        .foregroundStyle(model.target == nil ? .secondary : .primary)
+                    Spacer()
+                    if model.target != nil { Button("Quitar") { model.target = nil }.disabled(model.busy) }
+                    Button("Elegir archivo o carpeta…") { model.choose() }.disabled(model.busy)
+                }
+                HStack(spacing: 10) {
+                    Picker("Perfil", selection: $model.profile) {
+                        ForEach(perfiles, id: \.0) { id, nombre in Text(nombre).tag(id) }
+                    }.frame(maxWidth: 280).disabled(model.busy)
+                    Button("Organización (TOML)…") { model.chooseOrganization() }.disabled(model.busy)
+                    Text(model.organization?.lastPathComponent ?? "Sin contexto").foregroundStyle(.secondary).lineLimit(1)
+                    if model.organization != nil { Button("Quitar") { model.organization = nil }.disabled(model.busy) }
+                    Spacer()
+                    Toggle("Incluir el llavero de macOS", isOn: $model.keychain).toggleStyle(.switch).controlSize(.small).disabled(model.busy)
+                        .help("Agrega los certificados del llavero (raíces del sistema, llavero del sistema y del usuario). Nunca lee llaves privadas.")
+                }
+                HStack(spacing: 10) {
+                    LineaEstado(texto: model.status, ocupado: model.busy)
+                    Spacer()
+                    if model.busy { Button("Cancelar") { model.cancel() } }
+                    Button { model.scan() } label: { Label("Escanear", systemImage: "magnifyingglass") }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .disabled(!model.canScan).keyboardShortcut(.return)
+                }
+            }
+            HStack(spacing: 12) {
+                Indicador(valor: "\(model.components.count)", etiqueta: "Activos criptográficos", icono: "key.fill")
+                Indicador(valor: "\(model.critical)", etiqueta: "Críticos (prioridad 1)", icono: "exclamationmark.triangle.fill",
+                          color: model.critical > 0 ? .red : Marca.tinta)
+                Indicador(valor: cobertura.0, etiqueta: "Cobertura del escaneo", icono: cobertura.1, color: cobertura.2)
+            }
+            Tarjeta(titulo: "Activos encontrados", icono: "list.bullet.rectangle") {
+                HStack {
+                    Text("Clasificación, evidencia y recetas de migración en el reporte HTML.").font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    Menu {
+                        Button("CBOM (CycloneDX JSON)") { model.export(.cbom) }.disabled(model.cbom == nil)
+                        Button("Reporte HTML") { model.export(.html) }.disabled(model.html == nil)
+                        Button("Inventario CSV") { model.export(.csv) }.disabled(model.csv == nil)
+                        Button("Hallazgos SARIF") { model.export(.sarif) }.disabled(model.sarif == nil)
+                    } label: { Label("Exportar", systemImage: "square.and.arrow.up") }
+                        .fixedSize().disabled(model.cbom == nil)
+                    Button { model.clear() } label: { Label("Limpiar", systemImage: "trash") }
+                }
+                if model.components.isEmpty {
+                    Vacio(texto: "Aún no hay inventario. Elige un archivo o carpeta, o incluye el llavero, y pulsa Escanear.")
+                } else {
+                    List(Array(model.components.enumerated()), id: \.offset) { _, name in
+                        Label(name, systemImage: "key").textSelection(.enabled)
+                    }
+                    .listStyle(.inset(alternatesRowBackgrounds: true))
+                }
+            }
+            Text("RSA, ECC y DH requieren evaluación de migración poscuántica independientemente de su tamaño. La clasificación y evidencia están en el reporte.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
     }
 }
+
 @main struct SuayaApp: App {
-    var body: some Scene { WindowGroup { ContentView() }.commands { CommandGroup(replacing: .newItem) {} } }
+    var body: some Scene {
+        WindowGroup("SUAYA") { ContentView() }
+            .defaultSize(width: 1120, height: 860)
+            .commands { CommandGroup(replacing: .newItem) {} }
+    }
 }
