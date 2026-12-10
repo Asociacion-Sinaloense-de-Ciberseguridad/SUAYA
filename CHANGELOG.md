@@ -18,6 +18,11 @@
 - Instaladores: `PREFIX` y `--uninstall` en `instalar.sh`; `-Destination`, `-NoPath`, `-Uninstall` y `-NoPause` en `instalar-windows.ps1`.
 - Lema nuevo, equivalente en los dos idiomas: «Cuida lo que te protege.» («Protect what protects you.»), con el subtítulo «Del inventario a la migración poscuántica» («From inventory to post-quantum migration») en la app, el panel, la CLI y los README.
 
+### Seguridad
+- `serde_json` 1.0.157 por RUSTSEC-2026-0649, RUSTSEC-2026-0650 y RUSTSEC-2026-0659.
+- Se retira `ed25519-dalek` (y con él `curve25519-dalek`, RUSTSEC-2026-0620, que solo afectaba compilaciones con nightly en procesadores con AVX-512): la llave pública Ed25519 de una llave privada PKCS#8 se deriva ahora con AWS-LC, el proveedor criptográfico del resto de Suaya.
+- Excepción documentada y con caducidad (9 de enero de 2027) en `.trivyignore.yaml` para CVE-2026-136270 de `libc6` en la imagen base distroless: solo es explotable con programas setuid, y la imagen no tiene ninguno; distroless aún no publica la versión corregida.
+
 ### Cambios de comportamiento
 - Sin `--idioma` ni `SUAYA_IDIOMA`, Suaya sigue ahora la configuración regional del sistema (`LC_ALL`, `LC_MESSAGES`, `LANG`): una configuración en inglés, o en una lengua distinta del español y el portugués, produce la interfaz y los reportes en inglés. `C` y `POSIX` conservan el español. Para mantener el español en un entorno en inglés, fije `SUAYA_IDIOMA=es`.
 
