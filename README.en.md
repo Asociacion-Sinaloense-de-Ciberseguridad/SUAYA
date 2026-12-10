@@ -4,6 +4,8 @@
 
 > **Protect what protects you.** From inventory to post-quantum migration.
 
+Current release: **1.8.0** ([releases](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), [changelog](CHANGELOG.md), in Spanish).
+
 Suaya is a free, open-source cryptographic inventory tool. It scans systems, applications, certificates, keys, protocols and libraries, finds the cryptographic algorithms an organization actually uses, and produces a **CycloneDX 1.7 CBOM** (Cryptographic Bill of Materials) that shows which assets are vulnerable to quantum computers and in which order to migrate them to the NIST post-quantum standards (FIPS 203, 204 and 205).
 
 The name comes from Yoremnokki, the language of the Yoreme Mayo people of Sinaloa, Mexico, and means "to care for, to protect". Its purpose is to help public and private institutions in Mexico and Latin America make the post-quantum transition with technological sovereignty, crypto-agility and without depending on proprietary solutions. Suaya is the contribution of the Asociación Sinaloense de Ciberseguridad to the Quantum Safe México Advisory Council of the AIMX. It was born Spanish-first and works fully in English.
@@ -47,19 +49,19 @@ Profiles with Spanish identifiers also accept English aliases: `eu-roadmap` (`ue
 
 ## Installation
 
-Releases are tagged (`v1.7.0`, `v1.6.0`...); use the latest one.
+Releases are tagged (`v1.8.0`, `v1.7.0`...); use the latest one.
 
 **Binaries**: download the package for your platform from the [releases page](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases) and check it against `SHA256SUMS`. Each release also ships an installer that verifies the checksum before installing. Put the package, `SHA256SUMS` and the installer in the same folder:
 
 - **Windows**: `suaya-<version>-x86_64-pc-windows-msvc.zip` and `instalar-windows.ps1` (right click, "Run with PowerShell"). It installs for the current user, without administrator rights, and adds the folder to the user `PATH`. Options: `-Destination`, `-NoPath`, `-Uninstall`.
 - **macOS and Linux**: your `.tar.gz` and `instalar.sh` (`sh instalar.sh`; with `PREFIX="$HOME/.local"` it needs no `sudo`; `sh instalar.sh --uninstall` removes it). On Debian, Ubuntu, Fedora or RHEL you can also install the `.deb` or `.rpm` package.
 
-Releases 1.5.0 to 1.7.0 were built while the repository was private and carry no SLSA provenance attestation; verify them with `SHA256SUMS` or rebuild them reproducibly. Attestations are published from the next release on ([how to verify](docs/publicacion.md)).
+From 1.8.0 on, every package carries an SLSA provenance attestation: `gh attestation verify <package> --repo Asociacion-Sinaloense-de-Ciberseguridad/SUAYA` ([details](docs/publicacion.md)). Releases 1.5.0 to 1.7.0 were built while the repository was private and have none; verify them with `SHA256SUMS` or rebuild them reproducibly.
 
 **From source** (Rust 1.89 or later and, depending on the platform, a C compiler and CMake for AWS-LC):
 
 ```sh
-git clone --branch v1.7.0 https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA.git
+git clone --branch v1.8.0 https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA.git
 cd SUAYA
 cargo build --release --locked -p suaya -p suaya-api
 ./target/release/suaya --version
@@ -135,7 +137,7 @@ The detailed documentation is in Spanish; English translations are in progress.
 
 | Document | Contents |
 | --- | --- |
-| [docs/manual-1.7.md](docs/manual-1.7.md) | User manual |
+| [docs/manual-1.8.md](docs/manual-1.8.md) | User manual |
 | [docs/manual-cli.md](docs/manual-cli.md) | Command-line reference and every scanner |
 | [docs/metodologia.md](docs/metodologia.md) | Classification methodology and sources |
 | [docs/integraciones.md](docs/integraciones.md) | CI integrations |

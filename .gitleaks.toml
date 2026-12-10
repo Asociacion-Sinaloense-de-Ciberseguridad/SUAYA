@@ -23,8 +23,8 @@ regexTarget = "secret"
 regexes = ['^gI6EdUSYvn8ugXOt8QQD6Yc\+JyiZxIhp3GInSWRfWGE=$', '^FpCyhws9cxwWoV4xELtfJvjJN\+zQVRPISllRWgeopVE=$']
 
 [[allowlists]]
-description = "Manifiesto de procedencia: únicamente hashes SHA-256 de archivos"
+description = "Manifiestos de procedencia, vigentes y archivados: únicamente hashes SHA-256 de archivos"
 condition = "AND"
-paths = ['^docs/procedencia.json$', '^validacion/build-manifest.json$']
+paths = ['^docs/procedencia.json$', '^validacion/(heredado-[0-9.]+/)?build-manifest.json$']
 regexTarget = "secret"
 regexes = ['^[a-f0-9]{64}$']

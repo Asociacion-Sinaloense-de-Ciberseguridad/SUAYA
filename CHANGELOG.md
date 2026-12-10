@@ -1,6 +1,6 @@
 # Cambios
 
-## [1.8.0] - en desarrollo
+## [1.8.0] - 2026-12-09
 
 ### Interfaz e identidad visual
 - Logotipo de Suaya en `marca/`: completo, emblema sin texto e ícono de aplicación, generados con `scripts/marca.py`.

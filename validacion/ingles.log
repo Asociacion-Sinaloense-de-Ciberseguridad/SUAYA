@@ -1,0 +1,22 @@
+Interfaz en inglés por configuración regional (LANG=en_US.UTF-8), orden y opciones en inglés:
+suaya scan pruebas/fixtures/sistema-demo --output demo-en.json --report demo-en.md --sarif demo-en.sarif --csv demo-en.csv
+Suaya 1.8.0 · algorithms 2026.11.1 · code 2026.11.0 · libraries 2026.11.0 · services 2026.11.0 · remediation 2026.11.0 · maturity 2026.11.0 (MITRE, Post-Quantum Cryptography (PQC) Capability Development Report, 2026-09 edition)
+Files reviewed: 62 · skipped for size: 0 · services probed: 0 · cryptographic assets: 116
+
+  Critical       20
+
+Líneas con español en las salidas en inglés:
+### demo-en.md: 0 líneas con español de 401
+### demo-en.json: 0 líneas con español de 9149
+### demo-en.sarif: 0 líneas con español de 4596
+### demo-en.csv: 0 líneas con español de 117
+
+Ayuda en inglés:
+Scans files and directories (and, optionally, network services) and generates the CBOM
+
+Usage: suaya scan [OPTIONS] <PATHS>...
+
+Arguments:
+  [PATHS]...  Files or directories to scan
+
+Options:

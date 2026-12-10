@@ -1,4 +1,7 @@
-    Checking suaya-red v1.7.0 (/Users/enriquerangel/Documents/Quantum/SUAYA/suaya v1.7/crates/suaya-red)
-    Checking suaya-api v1.7.0 (/Users/enriquerangel/Documents/Quantum/SUAYA/suaya v1.7/crates/suaya-api)
-    Checking suaya v1.7.0 (/Users/enriquerangel/Documents/Quantum/SUAYA/suaya v1.7/crates/suaya-cli)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+    Checking suaya-core v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-core)
+    Checking suaya-escaneo v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-escaneo)
+    Checking suaya-cbom v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-cbom)
+    Checking suaya-red v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-red)
+    Checking suaya-api v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-api)
+    Checking suaya v1.8.0 (/Users/enriquerangel/GitHub/SUAYA/crates/suaya-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.67s

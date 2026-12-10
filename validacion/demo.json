@@ -788,6 +788,10 @@
         {
           "name": "suaya:contexto",
           "value": "pki-ca/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -3751,6 +3755,10 @@
         {
           "name": "suaya:contexto",
           "value": "pki-ca/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -3894,6 +3902,10 @@
         {
           "name": "suaya:advertencia",
           "value": "Llave privada incrustada en un archivo kubeconfig (campo «client-key-data»): quien tenga acceso a este archivo, o a su historial en control de versiones, tiene la llave. Use un gestor de secretos (por ejemplo, Sealed Secrets, External Secrets o SOPS)."
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -5252,6 +5264,10 @@
         {
           "name": "suaya:contexto",
           "value": "servidores-web/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -5490,6 +5506,10 @@
         {
           "name": "suaya:contexto",
           "value": "servidores-web/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -5558,6 +5578,10 @@
         {
           "name": "suaya:contexto",
           "value": "sin-clasificar/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -5631,6 +5655,10 @@
         {
           "name": "suaya:contexto",
           "value": "servidores-web/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -5703,6 +5731,10 @@
         {
           "name": "suaya:contexto",
           "value": "vpn-cifrado-red/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -5839,6 +5871,10 @@
         {
           "name": "suaya:contexto",
           "value": "vpn-cifrado-red/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada de WireGuard legible por grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -5912,6 +5948,10 @@
         {
           "name": "suaya:contexto",
           "value": "sin-clasificar/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         },
         {
           "name": "suaya:advertencia",
@@ -5992,6 +6032,10 @@
         {
           "name": "suaya:advertencia",
           "value": "Llave privada incrustada en un Secret de Kubernetes (campo «tls.key»): quien tenga acceso a este archivo, o a su historial en control de versiones, tiene la llave. Use un gestor de secretos (por ejemplo, Sealed Secrets, External Secrets o SOPS)."
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -6064,6 +6108,10 @@
         {
           "name": "suaya:contexto",
           "value": "servidores-web/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -6136,6 +6184,10 @@
         {
           "name": "suaya:contexto",
           "value": "servidores-web/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         }
       ],
       "type": "cryptographic-asset"
@@ -6432,6 +6484,10 @@
         {
           "name": "suaya:contexto",
           "value": "sin-clasificar/autenticacion"
+        },
+        {
+          "name": "suaya:advertencia",
+          "value": "Llave privada sin cifrar con permisos de lectura para grupo u otros (644). Restringir a 600."
         },
         {
           "name": "suaya:advertencia",
@@ -9068,7 +9124,7 @@
         "value": "0"
       }
     ],
-    "timestamp": "2026-11-07T06:12:14Z",
+    "timestamp": "2026-12-10T01:36:31Z",
     "tools": {
       "components": [
         {
@@ -9082,12 +9138,12 @@
           ],
           "name": "Suaya",
           "type": "application",
-          "version": "1.7.0"
+          "version": "1.8.0"
         }
       ]
     }
   },
-  "serialNumber": "urn:uuid:40466153-266a-4bc2-a4cf-6843ae483bfb",
+  "serialNumber": "urn:uuid:3e701899-8eca-4e12-a5ac-a6e8ffceda57",
   "specVersion": "1.7",
   "version": 1
 }

@@ -1,6 +1,6 @@
 {
   "scope": "crates/*/src, incluye tests internos; excluye integraci\u00f3n y dependencias generadas",
-  "lines": 25369,
-  "missed_lines": 4723,
-  "covered_percent": 81.38
+  "lines": 25534,
+  "missed_lines": 4740,
+  "covered_percent": 81.44
 }

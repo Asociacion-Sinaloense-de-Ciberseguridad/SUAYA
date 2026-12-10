@@ -1,5 +1,7 @@
 # Manual de uso · SUAYA 1.7
 
+> **Documento histórico de la versión 1.7.** Se conserva como antecedente; para la versión vigente consulte el [manual 1.8](manual-1.8.md).
+
 Suaya inventaría la criptografía de un sistema, la clasifica según su exposición a la computación cuántica y entrega un CBOM (Cryptographic Bill of Materials) CycloneDX 1.7, un reporte ejecutivo y, en esta versión, los pasos para corregir lo que encuentra. «Suaya» significa cuidar, proteger, en yoremnokki, la lengua yoreme mayo de Sinaloa.
 
 Este manual explica cómo usarla. La referencia detallada de cada escáner está en [docs/manual-cli.md](manual-cli.md), las integraciones en [docs/integraciones.md](integraciones.md) y lo que cambió en esta versión en el [registro de cambios](../CHANGELOG.md).

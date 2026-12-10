@@ -21,12 +21,12 @@ sha256sum --check --ignore-missing SHA256SUMS
 Con la CLI de GitHub:
 
 ```bash
-gh attestation verify suaya-1.7.0-x86_64-unknown-linux-gnu.tar.gz --repo Asociacion-Sinaloense-de-Ciberseguridad/SUAYA
+gh attestation verify suaya-1.8.0-x86_64-unknown-linux-gnu.tar.gz --repo Asociacion-Sinaloense-de-Ciberseguridad/SUAYA
 ```
 
 La verificación falla si el archivo no se compiló en el flujo de publicación de ese repositorio.
 
-Las publicaciones 1.5.0, 1.6.0 y 1.7.0 no tienen atestación: se compilaron cuando el repositorio aún era privado, y GitHub solo las admite en repositorios públicos. Para esas versiones, verifique la integridad con `SHA256SUMS` o reproduzca la compilación. Las atestaciones estarán disponibles a partir de la siguiente publicación.
+Las publicaciones 1.5.0, 1.6.0 y 1.7.0 no tienen atestación: se compilaron cuando el repositorio aún era privado, y GitHub solo las admite en repositorios públicos. Para esas versiones, verifique la integridad con `SHA256SUMS` o reproduzca la compilación. Las atestaciones están disponibles desde la 1.8.0.
 
 ### 3. Firma híbrida (si se publicó)
 
@@ -44,13 +44,13 @@ Cualquiera puede recompilar una versión y obtener el mismo binario:
 
 ```bash
 git clone https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA && cd SUAYA
-git checkout v1.7.0
+git checkout v1.8.0
 ./scripts/compilacion-reproducible.sh
 ```
 
 El script compila dos veces desde copias del repositorio en rutas distintas, con la fecha fija del último *commit* (`SOURCE_DATE_EPOCH`) y las rutas de compilación reescritas (`--remap-path-prefix` para Rust y `-ffile-prefix-map` para el código C de AWS-LC), y exige que ambos binarios coincidan byte a byte. La integración continua lo ejecuta en cada cambio.
 
-Para comparar contra el binario publicado, use la misma versión de Rust que el flujo de publicación (la estable del día, registrada en la atestación) y el mismo objetivo. Diferencias conocidas:
+Para comparar contra el binario publicado, use la misma versión de Rust que el flujo de publicación (1.99.1, fijada en `publicacion.yml` y registrada en el `build-manifest.json` de cada paquete) y el mismo objetivo. Diferencias conocidas:
 
 - El binario depende de la versión exacta de `rustc` y del compilador de C del sistema. Con versiones distintas el resultado es funcionalmente igual pero no idéntico.
 - En macOS y Windows la reproducibilidad no se verifica todavía en la integración continua; en Linux sí.
@@ -65,8 +65,8 @@ Solo quien mantiene el proyecto.
 4. Cree una etiqueta firmada y empújela:
 
    ```bash
-   git tag -s v1.7.0 -m "Suaya 1.7.0"
-   git push origin v1.7.0
+   git tag -s v1.8.0 -m "Suaya 1.8.0"
+   git push origin v1.8.0
    ```
 
 5. El flujo `.github/workflows/publicacion.yml` compila para Linux (x86_64 y aarch64), macOS (arm64) y Windows (x86_64), genera la página de manual, el autocompletado y los paquetes `.deb` y `.rpm`, atestigua cada archivo, calcula `SHA256SUMS`, lo firma si existe el secreto `SUAYA_LLAVE_FIRMA` y crea la publicación como **borrador**.

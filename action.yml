@@ -9,7 +9,7 @@
 #     security-events: write   # para publicar el SARIF
 #   steps:
 #     - uses: actions/checkout@<commit>
-#     - uses: <organizacion>/suaya@<commit>   # v1.7.0
+#     - uses: <organizacion>/suaya@<commit>   # v1.8.0
 #       with:
 #         rutas: "infra src"
 #         perfil: cnsa-2.0

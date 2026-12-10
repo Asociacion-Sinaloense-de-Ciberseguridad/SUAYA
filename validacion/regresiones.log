@@ -1,9 +1,13 @@
 test_SEC001_cdn_challenge_cannot_receive_registry_password (__main__.SecurityRegression.test_SEC001_cdn_challenge_cannot_receive_registry_password) ... ok
 test_SEC001_external_realm_requires_explicit_per_registry_allowlist (__main__.SecurityRegression.test_SEC001_external_realm_requires_explicit_per_registry_allowlist) ... ok
-test_SEC002_anonymous_budget_does_not_block_valid_user (__main__.SecurityRegression.test_SEC002_anonymous_budget_does_not_block_valid_user) ... ok
+test_SEC002_anonymous_budget_does_not_block_valid_user (__main__.SecurityRegression.test_SEC002_anonymous_budget_does_not_block_valid_user) ... /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 401: 'Unauthorized'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 429: 'Too Many Requests'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+ok
 test_SEC003_missing_layer_is_not_completed (__main__.SecurityRegression.test_SEC003_missing_layer_is_not_completed) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 2.816s
+Ran 4 tests in 2.346s
 
 OK

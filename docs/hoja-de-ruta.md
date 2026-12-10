@@ -1,6 +1,11 @@
 # Hoja de ruta
 
-## 1.7 (actual): cobertura, contexto e integraciones
+## 1.8 (actual): identidad visual y experiencia en inglés
+
+- Logotipo, emblema e ícono de Suaya en la app de macOS, el panel web y el DMG; lema «Cuida lo que te protege.».
+- Experiencia completa en inglés: README en inglés, idioma tomado de la configuración regional del sistema y nombres en inglés para cada orden y opción, sin romper los nombres en español.
+
+## 1.7: cobertura, contexto e integraciones
 
 - Base de conocimiento ampliada (firmas basadas en hash, KEM alternativos y compuestos, algoritmos nacionales, JOSE, XML Signature) y recetas de corrección como datos.
 - Escáneres de servicios declarados como datos, configuración del sistema, registro de Windows, nube e infraestructura como código, OpenPGP, almacenes Java, plataforma (Secure Boot, kernel, LUKS), Active Directory, ejecutables y aplicaciones Java y Android, y el llavero de macOS.
@@ -76,7 +81,10 @@
 - Escáneres de archivos: certificados, llaves (PKCS#8, PKCS#1, SEC1, OpenSSH), llaves SSH, configuración SSH, nginx, Apache, `crypttab` y contenedores PKCS#12/JKS.
 - CBOM CycloneDX 1.7 validado contra el esquema oficial, reporte ejecutivo en español y comparación entre escaneos.
 
-## Después de la 1.7
+## Después de la 1.8
+
+- Documentación detallada en inglés (manual, referencia de la CLI, metodología e integraciones), entradas en inglés para la acción de GitHub, la plantilla de GitLab y el archivo de organización, y la app de macOS traducida.
+- Panel web que pida al servidor el idioma de cada consulta.
 
 - Revocación: consultar OCSP y CRL (hoy se informa el engrapado OCSP).
 - Firmas Sigstore y cosign de imágenes y artefactos; cadenas `#US` de ensamblados .NET; configuración de IIS.

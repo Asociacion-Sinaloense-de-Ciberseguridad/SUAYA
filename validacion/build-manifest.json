@@ -1,9 +1,9 @@
 {
-  "version": "1.7.0",
-  "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "version": "1.8.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
   "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: aarch64-apple-darwin\nrelease: 1.99.1\nLLVM version: 23.1.1",
   "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
-  "source_date_epoch": "1794009600",
+  "source_date_epoch": null,
   "packages": [
     {
       "name": "adler2",
@@ -300,20 +300,6 @@
       "checksum": "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
     },
     {
-      "name": "curve25519-dalek",
-      "version": "4.1.3",
-      "license": "BSD-3-Clause",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be"
-    },
-    {
-      "name": "curve25519-dalek-derive",
-      "version": "0.1.1",
-      "license": "MIT/Apache-2.0",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "f46882e17999c6cc590af592290432be3bce0428cb0d5f8b6715e4dc7b383eb3"
-    },
-    {
       "name": "data-encoding",
       "version": "2.11.1",
       "license": "MIT",
@@ -356,20 +342,6 @@
       "checksum": "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
     },
     {
-      "name": "ed25519",
-      "version": "2.2.3",
-      "license": "Apache-2.0 OR MIT",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53"
-    },
-    {
-      "name": "ed25519-dalek",
-      "version": "2.2.0",
-      "license": "BSD-3-Clause",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9"
-    },
-    {
       "name": "equivalent",
       "version": "1.0.3",
       "license": "Apache-2.0 OR MIT",
@@ -405,13 +377,6 @@
       "checksum": "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
     },
     {
-      "name": "fiat-crypto",
-      "version": "0.2.9",
-      "license": "MIT OR Apache-2.0 OR BSD-1-Clause",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d"
-    },
-    {
       "name": "filetime",
       "version": "0.2.29",
       "license": "MIT/Apache-2.0",
@@ -431,13 +396,6 @@
       "license": "MIT OR Apache-2.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "checksum": "6e634e2e0ebac1ee034020da1ca582e17ffe4e0f5e985823721e168928136dcb"
-    },
-    {
-      "name": "foldhash",
-      "version": "0.1.5",
-      "license": "Zlib",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
     },
     {
       "name": "foldhash",
@@ -504,24 +462,10 @@
     },
     {
       "name": "hashbrown",
-      "version": "0.15.5",
-      "license": "MIT OR Apache-2.0",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
-    },
-    {
-      "name": "hashbrown",
       "version": "0.17.1",
       "license": "MIT OR Apache-2.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "checksum": "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
-    },
-    {
-      "name": "hashlink",
-      "version": "0.10.0",
-      "license": "MIT OR Apache-2.0",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "7382cf6263419f2d8df38c55d7da83da5c18aef87fc7a7fc1fb1e344edfe14c1"
     },
     {
       "name": "hashlink",
@@ -651,10 +595,10 @@
     },
     {
       "name": "libsqlite3-sys",
-      "version": "0.35.0",
+      "version": "0.39.1",
       "license": "MIT",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "133c182a6a2c87864fe97778797e46c7e999672690dc9fa3ee8e241aa4a9c13f"
+      "checksum": "14a5f01b87b92705d07b433c06f96cbc764637d81a0bffb5734ce17cf0f9a2b3"
     },
     {
       "name": "linux-raw-sys",
@@ -881,18 +825,18 @@
       "checksum": "323c417e1d9665a65b263ec744ba09030cfb277e9daa0b018a4ab62e57bc8189"
     },
     {
-      "name": "rusqlite",
-      "version": "0.37.0",
+      "name": "rsqlite-vfs",
+      "version": "0.2.0",
       "license": "MIT",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "165ca6e57b20e1351573e3729b958bc62f0e48025386970b6e4d29e7a7e71f3f"
+      "checksum": "353b74f9810d5b085b6c42c9d86a5f0fdb795553235cdd48753b32e3809d18a7"
     },
     {
-      "name": "rustc_version",
-      "version": "0.4.1",
-      "license": "MIT OR Apache-2.0",
+      "name": "rusqlite",
+      "version": "0.41.1",
+      "license": "MIT",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92"
+      "checksum": "da9bba6f3506135e120a6586df05be18b48d18896600646a4bec8f993d91a594"
     },
     {
       "name": "rusticata-macros",
@@ -993,13 +937,6 @@
       "checksum": "6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3"
     },
     {
-      "name": "semver",
-      "version": "1.0.28",
-      "license": "MIT OR Apache-2.0",
-      "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
-    },
-    {
       "name": "serde",
       "version": "1.0.229",
       "license": "MIT OR Apache-2.0",
@@ -1022,10 +959,10 @@
     },
     {
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "license": "MIT OR Apache-2.0",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
-      "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+      "checksum": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
     },
     {
       "name": "serde_path_to_error",
@@ -1105,6 +1042,13 @@
       "checksum": "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
     },
     {
+      "name": "sqlite-wasm-rs",
+      "version": "0.6.2",
+      "license": "MIT",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "checksum": "36bd8e29bf08189a005b2df1df99823aa0861cabe9044e5f31ed54ca292ee618"
+    },
+    {
       "name": "ssh-cipher",
       "version": "0.2.0",
       "license": "Apache-2.0 OR MIT",
@@ -1134,42 +1078,42 @@
     },
     {
       "name": "suaya",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "license": "Apache-2.0",
       "source": null,
       "checksum": null
     },
     {
       "name": "suaya-api",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "license": "Apache-2.0",
       "source": null,
       "checksum": null
     },
     {
       "name": "suaya-cbom",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "license": "Apache-2.0",
       "source": null,
       "checksum": null
     },
     {
       "name": "suaya-core",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "license": "Apache-2.0",
       "source": null,
       "checksum": null
     },
     {
       "name": "suaya-escaneo",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "license": "Apache-2.0",
       "source": null,
       "checksum": null
     },
     {
       "name": "suaya-red",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "license": "Apache-2.0",
       "source": null,
       "checksum": null
@@ -1582,28 +1526,28 @@
     }
   ],
   "sources_sha256": {
-    "crates/suaya-escaneo/Cargo.toml": "5a55a7d2a72abd21549e4536488709804814a8680eb748f8544d9c6a3eb57708",
+    "crates/suaya-escaneo/Cargo.toml": "aeabf64fb39d1b2c670b51a6509baf40d8c05b38240316007efdbe3ee184d178",
     "crates/suaya-red/Cargo.toml": "697c6a5dbaa88d8ae632e719ad5c8bbe28352a5c506e1e223d326d9c77d0247d",
-    "crates/suaya-api/Cargo.toml": "8f9338ff4cf9fca0a02cd24f6982a916695c40d6f316e41b31fe8f42e31a346f",
-    "crates/suaya-api/openapi.json": "53e646c8ff6dcd47eba70f1b1074e8a2c0d898961f9417a2cc87a19bd78cdff1",
+    "crates/suaya-api/Cargo.toml": "b7a04a49fa3b3f48f5c5c3249946d4d4fc2a197c70a30c3ca7b954ad0dd32801",
+    "crates/suaya-api/openapi.json": "b0f177bbf4961e74e57909430b7cb0b410793893381a1d3e0fe67d8f8283f313",
     "crates/suaya-cbom/Cargo.toml": "417a9e729f3052fa3b3c6a31c2e4e4d92b9337b82ae5791b4deb02377420dc4e",
     "crates/suaya-core/Cargo.toml": "072e5de2bdf20174f3959e0b0cdb9cddc5117a148d9e2b89030e66a5f1e542e1",
     "crates/suaya-cli/Cargo.toml": "12fe0d261555e04db9b34b2cde1f94ceaf7118d1a7e8789fc567f131ae2a25f6",
     "crates/suaya-cli/tests/security_14.rs": "fabd7a83270bf00dacd9ed71cc7b53833d3acd11675414422691bc7ad2c84fc8",
-    "crates/suaya-cli/tests/cli.rs": "b54d0db5409a495f14407bb9aa23054a0c397547df31b37112ae088234a20450",
-    "crates/suaya-cli/src/main.rs": "49d40dcfc55281e600e5629365fac459eedb5d28ae2957b6d8d25756d1b47ca0",
+    "crates/suaya-cli/tests/cli.rs": "6a21cdb591d9ae43242ac36a5a8fa9643c8ea61d858c5a33dc5a75c19bfcc2b6",
+    "crates/suaya-cli/src/main.rs": "70382b7d2addce4dbfe00d795f85a2c21f9a00247ca1b5ffe5fe3dca5370efc0",
     "crates/suaya-core/tests/robustez.rs": "b83b806b3fadce205ae97fdd4d7e7ee7c848a2088419d9be242b19ff5b924cf2",
     "crates/suaya-core/src/enlace.rs": "072a65bc6c835693bb323b228c027e7ef8f7b2f2951bc872796b389e11223a86",
-    "crates/suaya-core/src/politica.rs": "325ac9b84ece8d1c9a2b556bec1ec026644375774fb17aff94d3e1b689bba0b9",
+    "crates/suaya-core/src/politica.rs": "821f8c71ebbb97db8cd1cf5d3e692edcac7c818a076a7af719e90938098a1db6",
     "crates/suaya-core/src/modelo.rs": "655b45fac1edc352b242a721166f5d85631498082de1dd022d44db77708d78a8",
     "crates/suaya-core/src/lib.rs": "c73348a519f19ad21660c19333393d248ebc8a9515fe7c580e94adec43cc8025",
     "crates/suaya-core/src/clasificacion.rs": "4d3fdd31e94fa142c58878e0f1423c4be766ed641cff76931f11da2838236931",
     "crates/suaya-core/src/contexto.rs": "05635e94f284f0ea89c2d20a39a4f5fa6e9617b4194649c965cba8b9b9df44d1",
     "crates/suaya-core/src/conocimiento.rs": "a3f38ac5598b7957f2f130b150fb9baea668295a4791d46fbb4b945e70064376",
-    "crates/suaya-core/src/idioma.rs": "38b59eb3baea9bee70f25f18a4b4c2c721ae48c25c1168459536559580f5e32f",
+    "crates/suaya-core/src/idioma.rs": "aa6252fe44f33137da39181f4b11e450220350e41073c34f9bb2687f57fd372e",
     "crates/suaya-cbom/tests/sistema_demo.rs": "df385f8527739d30bb6e444e3e3cc00448229a59d127da324ee998d570487f19",
     "crates/suaya-cbom/tests/security_14.rs": "f1bf3426e4313c1a1abf73125c46c7943ec6d96c7514ccd4cdb4542eefdaef72",
-    "crates/suaya-cbom/src/exportar.rs": "6dd7c9944af19ac2a438776e749d151ef03b624fa8d1ecaaa8b34aad24126e6d",
+    "crates/suaya-cbom/src/exportar.rs": "bc7c92b60f47580418523d7843ab91e8e060624e788933fcbbb8bccc98c5e283",
     "crates/suaya-cbom/src/formatos.rs": "3a22d9a377b4d0b48c7a909fd2804bbfc3dc0700c80ccde1fd2c6b0f5ee15ca2",
     "crates/suaya-cbom/src/lectura.rs": "324ff92c38ebf7f9b7c5c587f62a21d9f55bc8420089301519f6f39730955fed",
     "crates/suaya-cbom/src/lib.rs": "7f29c63edd4254c7b8df03092b222fe86525d20ef53a89273d112ba006e534ed",
@@ -1611,13 +1555,14 @@
     "crates/suaya-cbom/src/firma.rs": "249624f458670c980d3006917dbb8c5a7f48ae2296b81ca6785e7c8361ccc473",
     "crates/suaya-cbom/src/tendencias.rs": "a7f0bd32a75a8e5d94fdc3a9f529789b6709a53fdfda7af54023326ba2e25f88",
     "crates/suaya-cbom/src/comparar.rs": "7b450cd4b3e3eb4dad958ddf89f4332a2afb870e20a96a877b9b5f1b2388e5ab",
-    "crates/suaya-api/panel/index.html": "cda7bb98f0ec38f452e346139f515753e1eab43d2dcccc77119349f883ca30ee",
-    "crates/suaya-api/panel/app.css": "07609f205609b061ce8dd0ae71f31cbfde77a7120aca782a8e69813508282f2e",
-    "crates/suaya-api/panel/app.js": "91b79d27ddc43c5eaa8f6d6e1939850a666fa6ab6884998a5c52d4e785fcd0ca",
-    "crates/suaya-api/tests/panel_y_reportes.rs": "77f835f9e37df59da2572d5e598a5e02479daec450035be44d42341a68942f0a",
+    "crates/suaya-api/panel/index.html": "deb4cf79c1ce41c5422580bd56299b0ae11be085b6630a782a66015aa77bf591",
+    "crates/suaya-api/panel/app.css": "5df2588a6f33ba0719ab81a387350daaf7e32165b8f0a3a66455fd3f1e2e525f",
+    "crates/suaya-api/panel/app.js": "52be7eca6b8463d706d505d98f74f074b2a4f459cd9a0c24031ca2902e658823",
+    "crates/suaya-api/panel/emblema.png": "3b7f26b80f2931abe6b830231ab2201bfe8ca374ac7c2d604f711406d3da51de",
+    "crates/suaya-api/tests/panel_y_reportes.rs": "924cc4bfe2e870beee3945a152019fa403a03f7cfc65dd2cc9ec56e183fc383d",
     "crates/suaya-api/tests/security.rs": "c5e0f5911dcb5b530404664fbd3f385005174287572cfa9db99dc753c7cfb3ca",
-    "crates/suaya-api/src/lib.rs": "a3a456db7134daaedaabda68469611458610aab28b172bdc51c9aaf1eca6b85d",
-    "crates/suaya-api/src/main.rs": "053015b001cdcec7007e88ad1e5e642ca59ff14bbf5d4dc23b462869351725ec",
+    "crates/suaya-api/src/lib.rs": "ea730a4e6e0cb20b50f8b1d1dde752dbc876107d5821caa2b99f85ac348257ec",
+    "crates/suaya-api/src/main.rs": "3fb497d0d924e32e3b8ef8268f445fcb464cd7891c9d41b9623b919c0c99eadb",
     "crates/suaya-red/tests/robustez.rs": "d0f2268dd4503ae87e3b8bcf8ecf8323648469e787768c213f7fa7f40a68e826",
     "crates/suaya-red/tests/diagnostico_simulado.rs": "1ebfa7ead8a7b5fe45341e1f57a94145c1df394238d5cf2cd80d061fd3ab140f",
     "crates/suaya-red/tests/servidores_simulados.rs": "9e358af794c5fbdf4cdd25c8d884ea33daa5364ad43dd942e0e680d0d99fad6f",
@@ -1643,7 +1588,7 @@
     "crates/suaya-escaneo/src/lib.rs": "5e3d94606bcbcacb1a9029002b3a4263d2f8499f2440503dd11f6ff613bc7939",
     "crates/suaya-escaneo/src/crypttab.rs": "af6a3e8dcb17fd461ac2a6bd05567d6d73230ce65b3d001a8d86c95e8083d84b",
     "crates/suaya-escaneo/src/ejecutables.rs": "aeff5a14bc0931985bc0c766ffbed54971d244832e4933c5808005a9bad1b94a",
-    "crates/suaya-escaneo/src/contenedores.rs": "b140dfe5b8463f352147f61f482da5d3f747a05093f8967543e84f179829b8a7",
+    "crates/suaya-escaneo/src/contenedores.rs": "7f32959992c392e2ce593b13ec7b6cee40c96d50d01a2deceb78c753dc6d5592",
     "crates/suaya-escaneo/src/java.rs": "e67d116700829c0d04923066bdd12db80b607f490b2fbd1d1e01a6acc36e7a48",
     "crates/suaya-escaneo/src/nube.rs": "651fa8e0d1072981f94806c78afc8abe7e17deb37ff503d26c5eb916020f33d1",
     "crates/suaya-escaneo/src/pem.rs": "054eea435d91bf385f6262f65a85a2c40e550876b63bad46511b05c6a81c257f",
@@ -1651,7 +1596,7 @@
     "crates/suaya-escaneo/src/llaves_ssh.rs": "e750f7fbe36c11c4b7dc459ab45e008b95f1cfb496335ba5ced48d5c2fd54a59",
     "crates/suaya-escaneo/src/comun.rs": "ac51a905fe686ca1bd072bda6d60cd438ce660aad92c1ad984d29c879b00e9ce",
     "crates/suaya-escaneo/src/config_postgresql.rs": "ee11c72df07be0ed1e3ea5d9bcc32d5b10d434085dba73da49a00d4769867d4c",
-    "crates/suaya-escaneo/src/identidad.rs": "bc2c4b4d43a1c3077f6b03e14a6c0f3f865be9aa161202c40d5552fa3761ece5",
+    "crates/suaya-escaneo/src/identidad.rs": "b8880a42424f35912d228e7089a2d5975d002dabaf3943bcfb92da68087df6c8",
     "crates/suaya-escaneo/src/config_ssh.rs": "796b9d3bdb44e35f3d9cf9b8f8334f3e637653291d730793b0f0c893fc722ff7",
     "crates/suaya-escaneo/src/servicios.rs": "a15810841c96f9f6fd1bb65ffff71fc5932d6d0f25d52ee1b93bd3476c613058",
     "crates/suaya-escaneo/src/der.rs": "d997ad0793bbb32a8a00c0c8580ef13e719313e445ee162138e6ef5462a0baca",
@@ -1676,7 +1621,7 @@
     "conocimiento/madurez.toml": "5143913ea2fccd88bd70cfc750e26c6b5bc9384e5f5e66712f8ecc414df745c8",
     "conocimiento/servicios.toml": "18ed543b183062c6b6f07c44837a55cbaa77c8581b116c099dd5d7cfa010589e",
     "conocimiento/traducciones/pt.toml": "f2be00c8aca22093de64e1778c3c66d06951c6f08872a6c122e366bf166e2b3c",
-    "conocimiento/traducciones/en.toml": "22f275b5b9f2541b333c5277f6e872754cb6691da272b7977a8bfb23d801e7dd",
+    "conocimiento/traducciones/en.toml": "5a3ce0ade5916b05945edcd5195f5e56b83d1f9d65f316791f46515943d189db",
     "conocimiento/perfiles/pci-dss-4.toml": "06f3ac30e1e6eaca041b5f235d4f23645071e2a18b73b0c34b83415a2039aa92",
     "conocimiento/perfiles/canada-cccs.toml": "12fecbba9cc10b5a4a3f7625a65cfaf29080e76eb82248c6241dfdeeee46b0d8",
     "conocimiento/perfiles/plantilla.toml": "ceaa4a1dcb1d70a7e5c0fb8bd2ce6ce7e6f7c4ffc2873d90d5e58d0ed4304aea",
@@ -1684,23 +1629,26 @@
     "conocimiento/perfiles/reino-unido-ncsc.toml": "aaa2842734a07e3c1b55b486516f914c56c0608b0baffd4050367373cdc76143",
     "conocimiento/perfiles/nist-ir-8547.toml": "80b2392e834c9abbcc8f55d80f16dfaf5dd6aa5bf2b11d8e2c59564858b9b15c",
     "conocimiento/perfiles/cnsa-2.0.toml": "efbc81f7da6242c3714c28675f0f46f0ee32b311aa8433a692af572e08589397",
-    "macos/SuayaApp.swift": "fc1eaf131f7fb01737a07513e13b50b0711ab89c2a665a7314612e83a0d306b4",
+    "macos/SuayaApp.swift": "5a17e8c265e0bcddc631cf0a13981afb05e58653e2de4638a8ba9016dea72364",
+    "scripts/marca.py": "4c59dbc7d7f78d43ac1e01df56c0bab14bffc578f9544f0c84aee65e28d97533",
     "scripts/compilacion-reproducible.sh": "294c645ed9fa3906ec9e136770c4958914d9930d9a3fa286da48aa08d1eca772",
     "scripts/automatizar.py": "ff06d4b6c127ef09d5752ba105a67f0085c0362812a34e79340e9dca833a159c",
     "scripts/fuzz.sh": "c4b7054c73bb7a2291da4e17c839e0951616d3e7227660d10c831fb92fcfda9e",
     "scripts/cobertura.py": "9762821e1a8430e952d9705dab1f832ab0b3958d77d2c0d66eefaf74792b7705",
     "scripts/configurar-api.py": "ac2cfb74ae14a93a07f99a84e9a9545df996b31f8dc8f24186f071f9990d075a",
     "scripts/manifest-build.py": "9c8281555ab7e14337e45150ac567824c3f50b40b9b5160ffb7caa882862e824",
-    "empaquetado/build-macos.sh": "3a1d25c8c0cf6bb5f7b8982f5a81d2e9b64c7fb8a852b47b174614458caac29c",
+    "empaquetado/build-macos.sh": "f49cb77884153e99ee1ea19d42078ca29df46eaa3615c2a27b9c6dacecb2775d",
     "empaquetado/generar.sh": "71968e5f42a0eccd118469ecef8bbe5413f83120f7b9c3ddbab8815e3946e73a",
-    "empaquetado/homebrew/suaya.rb.in": "913a40f5f1f0655956aea467a43072ae88e2bc26b04f51e779a6ac2a570a815c",
+    "empaquetado/homebrew/suaya.rb.in": "07775b61f94f31a1f85ee4393fd75b712028227cf2996b26a7225655562c6331",
     "empaquetado/contenedor/Dockerfile": "66ab0d1fef02b5b245e6b6a3f4c8778b5091865682d1afac0c932cd238b2f596",
+    "empaquetado/instaladores/instalar-windows.ps1": "a75f8e585c200bbd31e5dce13585dbfb2ee085a808e31e39085d078c2d2c890c",
+    "empaquetado/instaladores/instalar.sh": "b8d2975a7bf48af3fadc625ae7978f3d8efb21517f6d801f24da3f9aff2a9e59",
     "security/semgrep.yml": "7273f678540109576d4b067d1fa6266950175d387006ead59c4fb43689f293ae",
     "security/semgrep-requirements.txt": "8987e73e2c9bdf3f2640eff46c60632e7d6559d54bcb63ffcd8d40c3247e94b2",
-    ".github/workflows/publicacion.yml": "1716851dc24b20bd6103d23f35ccfc9fac3df2b2e4c4e768f06d2ea31825ed41",
-    ".github/workflows/ci.yml": "30b6cb9828eb6b6ea227ca9619b81ed3fa88d41479ee855daafd26d1df96fb06",
-    "Cargo.toml": "9421c268a6d6c8fa2bb09db7fc62aac940f744d68193badb5cc1a5ca43637714",
-    "Cargo.lock": "2b825b633d15f338857c890cd4d36a3df4e296d4982e35797accccba61655bb1"
+    ".github/workflows/publicacion.yml": "b6aeef360597490fed430585a8cc98285b291bfcc8b75dec04890ac8083f617e",
+    ".github/workflows/ci.yml": "4794d09a9647cd42e9f80f82822c6ae29848fbafbea0969d80daff51a1bbc603",
+    "Cargo.toml": "44ef3584533b747cf2db54a94a148d15739ea926d2a230b628d958ffab3b3a28",
+    "Cargo.lock": "230b439d77784637ae4c6a316a919eb22d59332e9692a700858d0d86dfbf02a4"
   },
   "note": "Manifest de contenido y dependencias; la autenticidad requiere attestation del pipeline."
 }

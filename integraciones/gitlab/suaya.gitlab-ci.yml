@@ -9,7 +9,7 @@
 #
 #   include:
 #     - project: "seguridad/suaya"          # o remote: "https://.../suaya.gitlab-ci.yml"
-#       ref: "v1.7.0"
+#       ref: "v1.8.0"
 #       file: "integraciones/gitlab/suaya.gitlab-ci.yml"
 #
 #   variables:
@@ -22,7 +22,7 @@
 
 variables:
   SUAYA_REPO: ""
-  SUAYA_VERSION: "1.7.0"
+  SUAYA_VERSION: "1.8.0"
   SUAYA_IMAGEN: "rust:1.99"
   SUAYA_RUTAS: "."
   SUAYA_PERFIL: ""
