@@ -39,6 +39,15 @@ Claves de registros, tokens, llaves de cliente, frases de paso, llaves derivadas
 
 El cliente HTTP rechaza rutas con caracteres de control o espacios, que podrían venir de una redirección. Los saltos de línea ya no podían llegar hasta ahí.
 
+## Verificación de la 1.8.1
+
+- 207 pruebas Rust aprobadas, 8 de ellas nuevas, también con `LANG=en_US.UTF-8`; regresiones de seguridad, de imágenes, de empaquetado y de exportación de la app.
+- Los ataques descritos se repitieron contra la 1.8.0 y contra la corrección: un CBOM con carga en todos sus textos, por cada formato de `reporte`, `tendencias` y `comparar`; un servidor SSH hostil; un certificado y un nombre de archivo preparados; y 650 intentos de acceso a la API.
+- El escaneo de la demostración produce el mismo inventario, CSV y resumen que la 1.8.0.
+- Las llaves de firma de la 1.8.0 funcionan en la 1.8.1 y al revés, con y sin frase de paso.
+- cargo-deny, Semgrep y Gitleaks sin observaciones; *fuzzing* de tres objetivos, 30 segundos cada uno, sin fallos.
+- La evidencia de `validacion/` corresponde a la 1.8.0.
+
 ## Hallazgos que no se sostienen
 
 - **3, certificados.** No hay ninguna alternativa débil. Los verificadores permisivos (`SinVerificar`, `SoloFamilia`, `Observador`) solo se usan en sondeos que leen la cadena y cierran tras el saludo, sin enviar credenciales ni datos; si rechazaran un certificado vencido, el inventario no lo reportaría. El cliente que sí envía credenciales (`http.rs`) siempre verifica y rechaza `insecure-skip-tls-verify`.

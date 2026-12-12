@@ -1,6 +1,6 @@
 # Cambios
 
-## [1.8.1] - en desarrollo
+## [1.8.1] - 2026-12-12
 
 ### Seguridad
 - Texto ajeno con secuencias de escape (CWE-150): un banner de SSH, un certificado, un nombre de archivo o un CBOM de terceros podía borrar la terminal y fingir un resultado sano. Los caracteres de control y los bidireccionales de Unicode se muestran ahora como `\u{1b}` en la pantalla, el CBOM, los reportes y el diagnóstico.

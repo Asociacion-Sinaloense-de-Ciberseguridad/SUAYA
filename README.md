@@ -4,7 +4,7 @@
 
 > **Cuida lo que te protege.** Del inventario a la migración poscuántica.
 
-Versión publicada: **1.8.0** ([publicaciones](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), [registro de cambios](CHANGELOG.md)).
+Versión publicada: **1.8.1**, que corrige vulnerabilidades de las anteriores: conviene actualizar ([publicaciones](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), [registro de cambios](CHANGELOG.md)).
 
 Inventario criptográfico real, CBOM CycloneDX 1.7, evaluación poscuántica y firma híbrida ML-DSA-65 + Ed25519. Interfaz nativa macOS, CLI y API autenticada con SQLite.
 
@@ -14,7 +14,7 @@ La versión 1.8 lleva la identidad visual de Suaya a la app de macOS, el panel w
 
 ## Instalación
 
-Las versiones se identifican con etiquetas (`v1.8.0`, `v1.7.0`, `v1.6.0`); use la más reciente.
+Las versiones se identifican con etiquetas (`v1.8.1`, `v1.8.0`, `v1.7.0`); use la más reciente.
 
 **Binarios:** descargue el paquete de su plataforma desde la página de [publicaciones](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), si la versión ya está publicada, y compruébelo con su `SHA256SUMS`. Desde la 1.8.0 cada paquete lleva atestación de procedencia SLSA ([cómo verificarla](docs/publicacion.md)); las publicaciones 1.5.0 a 1.7.0 se compilaron cuando el repositorio era privado y no la tienen.
 
@@ -28,7 +28,7 @@ Ambos instaladores aceptan la desinstalación (`-Desinstalar` y `--desinstalar`)
 **Desde fuentes** (requiere Rust 1.89 o posterior y, según la plataforma, un compilador de C y CMake para AWS-LC):
 
 ```sh
-git clone --branch v1.8.0 https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA.git
+git clone --branch v1.8.1 https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA.git
 cd SUAYA
 cargo build --release --locked -p suaya -p suaya-api
 ./target/release/suaya --version
