@@ -11,14 +11,14 @@ Esta guía cubre la aplicación de escritorio y el uso de la línea de órdenes 
 
 ### Aplicación
 
-1. Abra `build/SUAYA-1.8.0-macos-arm64.dmg`.
+1. Abra `build/SUAYA-1.8.1-macos-arm64.dmg`.
 2. Arrastre **SUAYA.app** a **Aplicaciones**.
 3. La app tiene firma local ad hoc, sin notarización: la primera vez, haga clic derecho sobre ella y elija **Abrir**.
 
 Para comprobar la integridad, compare el hash del DMG con `validacion/dmg.sha256` o con `SHA256SUMS`:
 
 ```sh
-shasum -a 256 build/SUAYA-1.8.0-macos-arm64.dmg
+shasum -a 256 build/SUAYA-1.8.1-macos-arm64.dmg
 ```
 
 La aplicación incluye su propio motor (`SUAYA.app/Contents/MacOS/suaya-engine`); no necesita la CLI instalada.
@@ -27,7 +27,7 @@ La aplicación incluye su propio motor (`SUAYA.app/Contents/MacOS/suaya-engine`)
 
 ```sh
 sudo cp bin/suaya bin/suaya-api /usr/local/bin/
-suaya --version     # suaya 1.8.0
+suaya --version     # suaya 1.8.1
 ```
 
 ### Desde la fuente

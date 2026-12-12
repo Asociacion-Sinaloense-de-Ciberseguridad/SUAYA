@@ -556,3 +556,49 @@ fn invalid_network_targets_are_rejected_at_startup() {
         );
     }
 }
+
+/// Una conexión que nunca termina la cabecera se cierra, y mientras tanto las
+/// demás se atienden.
+#[tokio::test]
+async fn incomplete_headers_are_closed_and_do_not_block_others() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let (stop, stopped) = tokio::sync::oneshot::channel::<()>();
+    let server = tokio::spawn(suaya_api::servidor::servir(
+        listener,
+        app(),
+        std::time::Duration::from_millis(400),
+        async {
+            let _ = stopped.await;
+        },
+    ));
+    let connect = || async move { tokio::net::TcpStream::connect(address).await.unwrap() };
+    let mut slow = connect().await;
+    slow.write_all(b"GET /api/v1/health HTTP/1.1\r\nHost: x\r\n")
+        .await
+        .unwrap();
+    let mut good = connect().await;
+    good.write_all(b"GET /api/v1/health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+        .await
+        .unwrap();
+    let mut answer = String::new();
+    good.read_to_string(&mut answer).await.unwrap();
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    let mut rest = Vec::new();
+    tokio::time::timeout(
+        std::time::Duration::from_secs(5),
+        slow.read_to_end(&mut rest),
+    )
+    .await
+    .expect("la conexión a medias siguió abierta")
+    .ok();
+    assert!(!rest.starts_with(b"HTTP/1.1 200"));
+    // Al apagar, el servidor termina.
+    stop.send(()).unwrap();
+    tokio::time::timeout(std::time::Duration::from_secs(5), server)
+        .await
+        .expect("el servidor no terminó")
+        .unwrap()
+        .unwrap();
+}

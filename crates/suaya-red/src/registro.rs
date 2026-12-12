@@ -25,6 +25,7 @@ use base64::Engine;
 use sha2::{Digest, Sha256};
 use suaya_core::Conocimiento;
 use suaya_escaneo::{AnalizadorImagen, Escaner, Opciones as OpcionesEscaneo, Resultado};
+use zeroize::Zeroizing;
 
 use crate::http::{self, ConfianzaTls, Credenciales, RespuestaFlujo, Servidor};
 
@@ -196,20 +197,22 @@ pub fn plataforma_local() -> String {
     format!("linux/{arquitectura}")
 }
 
-/// Usuario y clave para el registro.
+/// Usuario y clave para el registro. La clave se borra de la memoria al soltarla.
 #[derive(Clone)]
 struct Basica {
     usuario: String,
-    clave: String,
+    clave: Zeroizing<String>,
 }
 
 impl Basica {
-    fn encabezado(&self) -> String {
-        format!(
-            "Basic {}",
-            base64::engine::general_purpose::STANDARD
-                .encode(format!("{}:{}", self.usuario, self.clave))
-        )
+    fn encabezado(&self) -> Zeroizing<String> {
+        let mut par = Zeroizing::new(Vec::with_capacity(
+            self.usuario.len() + self.clave.len() + 1,
+        ));
+        par.extend_from_slice(self.usuario.as_bytes());
+        par.push(b':');
+        par.extend_from_slice(self.clave.as_bytes());
+        http::encabezado_basic(&par)
     }
 }
 
@@ -248,17 +251,18 @@ fn credencial_de_ayudante(ayudante: &str, servidor: &str) -> Result<Option<Basic
             .write_all(servidor.as_bytes())
             .map_err(|e| e.to_string())?;
     }
-    let salida = proceso.wait_with_output().map_err(|e| e.to_string())?;
+    let mut salida = proceso.wait_with_output().map_err(|e| e.to_string())?;
+    let respuesta = Zeroizing::new(std::mem::take(&mut salida.stdout));
     if !salida.status.success() {
         // El ayudante responde con error cuando no tiene credenciales.
         return Ok(None);
     }
-    let v: serde_json::Value = serde_json::from_slice(&salida.stdout)
+    let v: serde_json::Value = serde_json::from_slice(&respuesta)
         .map_err(|_| format!("«{comando}» devolvió una respuesta no válida"))?;
     match (v["Username"].as_str(), v["Secret"].as_str()) {
         (Some(u), Some(s)) if !s.is_empty() => Ok(Some(Basica {
             usuario: u.to_string(),
-            clave: s.to_string(),
+            clave: s.to_string().into(),
         })),
         _ => Ok(None),
     }
@@ -271,11 +275,11 @@ fn buscar_credenciales(r: &Referencia, op: &Opciones, avisos: &mut Vec<String>) 
     ) {
         return Some(Basica {
             usuario: u,
-            clave: c,
+            clave: c.into(),
         });
     }
     let ruta = ruta_config_docker(op)?;
-    let texto = std::fs::read_to_string(&ruta).ok()?;
+    let texto = Zeroizing::new(std::fs::read_to_string(&ruta).ok()?);
     let config: serde_json::Value = match serde_json::from_str(&texto) {
         Ok(v) => v,
         Err(e) => {
@@ -314,11 +318,12 @@ fn buscar_credenciales(r: &Referencia, op: &Opciones, avisos: &mut Vec<String>) 
             let decodificado = base64::engine::general_purpose::STANDARD
                 .decode(auth.trim())
                 .ok()
-                .and_then(|b| String::from_utf8(b).ok());
-            if let Some((u, c)) = decodificado.as_deref().and_then(|t| t.split_once(':')) {
+                .and_then(|b| String::from_utf8(b).ok())
+                .map(Zeroizing::new);
+            if let Some((u, c)) = decodificado.as_ref().and_then(|t| t.split_once(':')) {
                 return Some(Basica {
                     usuario: u.to_string(),
-                    clave: c.to_string(),
+                    clave: c.to_string().into(),
                 });
             }
         }
@@ -396,7 +401,7 @@ fn interpretar_desafio(valor: &str) -> (String, Vec<(String, String)>) {
 struct Sesion {
     api: Servidor,
     basica: Option<Basica>,
-    autorizacion: Option<String>,
+    autorizacion: Option<Zeroizing<String>>,
     confianza: ConfianzaTls,
     tiempo: Duration,
     repositorio: String,
@@ -529,7 +534,7 @@ impl Sesion {
                     self.tiempo,
                 )?;
                 let estado = r.estado;
-                let cuerpo = r.leer_todo(1024 * 1024)?;
+                let cuerpo = Zeroizing::new(r.leer_todo(1024 * 1024)?);
                 if estado != 200 {
                     return Err(format!(
                         "el servicio de tokens respondió {estado}{}",
@@ -547,7 +552,10 @@ impl Sesion {
                     .or(v["access_token"].as_str())
                     .filter(|t| !t.is_empty() && !t.contains(['\r', '\n']))
                     .ok_or("el servicio de tokens no devolvió un token")?;
-                self.autorizacion = Some(format!("Bearer {token}"));
+                let mut valor = Zeroizing::new(String::with_capacity(7 + token.len()));
+                valor.push_str("Bearer ");
+                valor.push_str(token);
+                self.autorizacion = Some(valor);
                 Ok(())
             }
             otro => Err(format!("esquema de autenticación no soportado: {otro}")),
@@ -557,7 +565,12 @@ impl Sesion {
     /// GET al registro, autenticándose una vez si responde 401.
     fn obtener(&mut self, ruta: &str, aceptar: &str) -> Result<RespuestaFlujo, String> {
         let api = self.api.clone();
-        let r = self.abrir(&api, ruta, aceptar, self.autorizacion.as_deref())?;
+        let r = self.abrir(
+            &api,
+            ruta,
+            aceptar,
+            self.autorizacion.as_ref().map(|a| a.as_str()),
+        )?;
         if r.estado != 401 {
             return Ok(r);
         }
@@ -567,7 +580,12 @@ impl Sesion {
             .to_string();
         drop(r);
         self.autenticar(&desafio)?;
-        let r = self.abrir(&api, ruta, aceptar, self.autorizacion.as_deref())?;
+        let r = self.abrir(
+            &api,
+            ruta,
+            aceptar,
+            self.autorizacion.as_ref().map(|a| a.as_str()),
+        )?;
         if r.estado == 401 || r.estado == 403 {
             return Err(format!(
                 "acceso denegado por el registro ({}){}",
@@ -901,7 +919,7 @@ mod politica_registros {
             api: Servidor::interpretar("https://registry.invalid").unwrap(),
             basica: Some(Basica {
                 usuario: "test".into(),
-                clave: "synthetic".into(),
+                clave: String::from("synthetic").into(),
             }),
             autorizacion: None,
             confianza: ConfianzaTls::default(),

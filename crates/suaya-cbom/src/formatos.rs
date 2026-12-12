@@ -230,8 +230,14 @@ fn etiqueta_accion(accion: &str) -> String {
 // ---------------------------------------------------------------------------
 
 /// Celda CSV (RFC 4180) que una hoja de cálculo no interpreta como fórmula.
-fn celda_csv(t: &str) -> String {
-    let t = if t.starts_with(['=', '+', '-', '@', '\t', '\r']) {
+/// Celda de CSV. Una hoja de cálculo ejecuta como fórmula lo que empieza con
+/// `=`, `+`, `-` o `@` (también en ancho completo y tras espacios): se antepone
+/// un apóstrofo para que quede como texto.
+pub(crate) fn celda_csv(t: &str) -> String {
+    let formula = [
+        '=', '+', '-', '@', '\u{FF1D}', '\u{FF0B}', '\u{FF0D}', '\u{FF20}',
+    ];
+    let t = if t.starts_with(['\t', '\r']) || t.trim_start().starts_with(formula) {
         format!("'{t}")
     } else {
         t.to_string()
@@ -612,6 +618,8 @@ mod pruebas {
     #[test]
     fn celdas_y_uris() {
         assert_eq!(celda_csv("=1+1"), "'=1+1");
+        assert_eq!(celda_csv("\u{FF1D}1+1"), "'\u{FF1D}1+1");
+        assert_eq!(celda_csv(" =1+1"), "' =1+1");
         assert_eq!(celda_csv("a,b"), "\"a,b\"");
         assert_eq!(celda_csv("di \"x\""), "\"di \"\"x\"\"\"");
         assert_eq!(celda_csv("normal"), "normal");

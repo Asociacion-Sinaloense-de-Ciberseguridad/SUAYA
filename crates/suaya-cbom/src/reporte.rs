@@ -605,7 +605,7 @@ fn capitalizar(t: &str) -> String {
     }
 }
 
-fn celda(texto: &str) -> String {
+pub(crate) fn celda(texto: &str) -> String {
     esc(texto).replace('|', "\\|").replace('\n', " ")
 }
 

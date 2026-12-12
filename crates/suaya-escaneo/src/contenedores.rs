@@ -12,6 +12,7 @@
 use std::num::NonZeroU32;
 
 use suaya_core::{Activo, Conocimiento, Detalles, Garantia, Riesgo};
+use zeroize::Zeroizing;
 
 use crate::Escaner;
 use crate::comun::{Archivo, activo_algoritmo, id_corto};
@@ -52,8 +53,8 @@ impl Escaner for EscanerContenedores {
             return jks(a, c);
         }
         if matches!(a.extension.as_str(), "p12" | "pfx") && a.contenido.first() == Some(&0x30) {
-            let clave = std::env::var(VARIABLE_CLAVE).ok();
-            return pkcs12(a, c, clave.as_deref());
+            let clave = std::env::var(VARIABLE_CLAVE).ok().map(Zeroizing::new);
+            return pkcs12(a, c, clave.as_ref().map(|c| c.as_str()));
         }
         Ok(vec![opaco(a)])
     }
@@ -334,11 +335,13 @@ fn pbes2(parametros: &[u8]) -> Option<Pbes2> {
     })
 }
 
-fn descifrar(p: &Pbes2, clave: &str, cifrado: &[u8]) -> Option<Vec<u8>> {
+/// Descifra el contenido; el resultado puede traer llaves privadas y se borra
+/// de la memoria al soltarlo.
+fn descifrar(p: &Pbes2, clave: &str, cifrado: &[u8]) -> Option<Zeroizing<Vec<u8>>> {
     use aws_lc_rs::cipher::{
         AES_128, AES_192, AES_256, DecryptionContext, PaddedBlockDecryptingKey, UnboundCipherKey,
     };
-    let mut llave = vec![0u8; p.largo_llave];
+    let mut llave = Zeroizing::new(vec![0u8; p.largo_llave]);
     aws_lc_rs::pbkdf2::derive(
         p.prf,
         NonZeroU32::new(p.iteraciones)?,
@@ -353,11 +356,11 @@ fn descifrar(p: &Pbes2, clave: &str, cifrado: &[u8]) -> Option<Vec<u8>> {
     };
     let llave = UnboundCipherKey::new(algoritmo, &llave).ok()?;
     let descifrador = PaddedBlockDecryptingKey::cbc_pkcs7(llave).ok()?;
-    let mut buf = cifrado.to_vec();
+    let mut buf = Zeroizing::new(cifrado.to_vec());
     let claro = descifrador
         .decrypt(&mut buf, DecryptionContext::Iv128(p.iv.into()))
         .ok()?;
-    Some(claro.to_vec())
+    Some(Zeroizing::new(claro.to_vec()))
 }
 
 #[derive(Default)]
@@ -703,9 +706,11 @@ mod pruebas {
             .less_safe_encrypt(&mut buf, EncryptionContext::Iv128(p.iv.into()))
             .unwrap();
         assert_eq!(
-            descifrar(&p, "secreto", &buf).as_deref(),
+            descifrar(&p, "secreto", &buf)
+                .as_ref()
+                .map(|x| x.as_slice()),
             Some(&b"contenido"[..])
         );
-        assert!(descifrar(&p, "otra", &buf).is_none_or(|x| x != b"contenido"));
+        assert!(descifrar(&p, "otra", &buf).is_none_or(|x| x.as_slice() != b"contenido"));
     }
 }

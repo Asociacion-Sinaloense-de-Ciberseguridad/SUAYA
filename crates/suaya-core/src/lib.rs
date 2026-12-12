@@ -18,6 +18,7 @@ pub mod enlace;
 pub mod idioma;
 pub mod modelo;
 pub mod politica;
+pub mod texto;
 
 pub use clasificacion::{Accion, Clasificacion, clasificar, etiqueta_prioridad};
 pub use conocimiento::{

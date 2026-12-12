@@ -3,6 +3,8 @@
 //! los escaneos usan alias de rutas, los diagnósticos de red alias de servicios y los
 //! perfiles, solo los incluidos en Suaya. El contexto de la organización lo fija el
 //! operador en la configuración. Sirve además un panel web estático (`/panel`).
+pub mod servidor;
+
 use axum::{
     Extension, Json, Router,
     extract::{DefaultBodyLimit, Path, Query, Request, State},
@@ -271,6 +273,21 @@ fn authenticate(state: &AppState, request: &Request) -> Result<Principal, ApiErr
     }
     Ok(principal)
 }
+/// Tamaño máximo de una petición.
+const MAX_BODY: usize = 4096;
+/// Recibe el cuerpo completo, con tope y plazo, antes de atender la petición:
+/// un cliente que lo manda a cuentagotas no retiene la conexión.
+async fn with_bounded_body(request: Request) -> Result<Request, ApiError> {
+    let (parts, body) = request.into_parts();
+    let bytes = tokio::time::timeout(
+        Duration::from_secs(10),
+        axum::body::to_bytes(body, MAX_BODY),
+    )
+    .await
+    .map_err(|_| ApiError(StatusCode::REQUEST_TIMEOUT))?
+    .map_err(|_| ApiError(StatusCode::PAYLOAD_TOO_LARGE))?;
+    Ok(Request::from_parts(parts, bytes.into()))
+}
 async fn auth(State(state): State<AppState>, mut request: Request, next: Next) -> Response {
     let id = uuid::Uuid::new_v4().to_string();
     let route = request
@@ -293,7 +310,10 @@ async fn auth(State(state): State<AppState>, mut request: Request, next: Next) -
         Ok(principal) => {
             user = Some(principal.user.clone());
             request.extensions_mut().insert(principal);
-            next.run(request).await
+            match with_bounded_body(request).await {
+                Ok(request) => next.run(request).await,
+                Err(error) => error.into_response(),
+            }
         }
         Err(error) => error.into_response(),
     };
@@ -353,7 +373,7 @@ pub fn router(state: AppState) -> Router {
         .route("/panel/app.js", get(panel_js))
         .route("/panel/app.css", get(panel_css))
         .route("/panel/emblema.png", get(panel_emblema))
-        .layer(DefaultBodyLimit::max(4096))
+        .layer(DefaultBodyLimit::max(MAX_BODY))
         .layer(middleware::from_fn(headers))
         .with_state(state)
 }

@@ -1394,7 +1394,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "suaya"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -1407,17 +1407,20 @@ dependencies = [
  "suaya-red",
  "tempfile",
  "time",
+ "zeroize",
 ]
 
 [[package]]
 name = "suaya-api"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "anyhow",
  "axum",
  "clap",
  "hex",
  "http-body-util",
+ "hyper",
+ "hyper-util",
  "rusqlite",
  "serde",
  "serde_json",
@@ -1435,7 +1438,7 @@ dependencies = [
 
 [[package]]
 name = "suaya-cbom"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "aws-lc-rs",
  "base64",
@@ -1447,11 +1450,12 @@ dependencies = [
  "suaya-escaneo",
  "time",
  "uuid",
+ "zeroize",
 ]
 
 [[package]]
 name = "suaya-core"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "regex",
  "serde",
@@ -1461,7 +1465,7 @@ dependencies = [
 
 [[package]]
 name = "suaya-escaneo"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "aho-corasick",
  "aws-lc-rs",
@@ -1480,11 +1484,12 @@ dependencies = [
  "time",
  "walkdir",
  "x509-parser",
+ "zeroize",
 ]
 
 [[package]]
 name = "suaya-red"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "base64",
  "hex",
@@ -1500,6 +1505,7 @@ dependencies = [
  "time",
  "uuid",
  "yaml-rust2",
+ "zeroize",
 ]
 
 [[package]]
@@ -1626,6 +1632,7 @@ version = "1.54.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
 dependencies = [
+ "bytes",
  "libc",
  "mio",
  "pin-project-lite",

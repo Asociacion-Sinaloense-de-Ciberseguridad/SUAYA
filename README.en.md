@@ -4,7 +4,7 @@
 
 > **Protect what protects you.** From inventory to post-quantum migration.
 
-Current release: **1.8.0** ([releases](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), [changelog](CHANGELOG.md), in Spanish).
+Current release: **1.8.1**, which fixes vulnerabilities in earlier ones: please upgrade ([releases](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases), [changelog](CHANGELOG.md), in Spanish).
 
 Suaya is a free, open-source cryptographic inventory tool. It scans systems, applications, certificates, keys, protocols and libraries, finds the cryptographic algorithms an organization actually uses, and produces a **CycloneDX 1.7 CBOM** (Cryptographic Bill of Materials) that shows which assets are vulnerable to quantum computers and in which order to migrate them to the NIST post-quantum standards (FIPS 203, 204 and 205).
 
@@ -49,7 +49,7 @@ Profiles with Spanish identifiers also accept English aliases: `eu-roadmap` (`ue
 
 ## Installation
 
-Releases are tagged (`v1.8.0`, `v1.7.0`...); use the latest one.
+Releases are tagged (`v1.8.1`, `v1.8.0`...); use the latest one.
 
 **Binaries**: download the package for your platform from the [releases page](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA/releases) and check it against `SHA256SUMS`. Each release also ships an installer that verifies the checksum before installing. Put the package, `SHA256SUMS` and the installer in the same folder:
 
@@ -61,7 +61,7 @@ From 1.8.0 on, every package carries an SLSA provenance attestation: `gh attesta
 **From source** (Rust 1.89 or later and, depending on the platform, a C compiler and CMake for AWS-LC):
 
 ```sh
-git clone --branch v1.8.0 https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA.git
+git clone --branch v1.8.1 https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/SUAYA.git
 cd SUAYA
 cargo build --release --locked -p suaya -p suaya-api
 ./target/release/suaya --version

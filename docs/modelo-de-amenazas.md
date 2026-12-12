@@ -1,8 +1,6 @@
-# Actualización 1.4
-
-El alcance y los controles de API, GUI, persistencia, tokens y límites nuevos se detallan en [cierre 1.4](cierre-1.4.md). El cliente HTTP ya no permite `sin_verificar` para transferencias; kubeconfig y sus plugins exec requieren confianza del operador. Las rutas y directorios deben estar bajo control de la cuenta del servicio.
-
 # Modelo de amenazas
+
+Vigente para la versión 1.8.1. Cubre la línea de órdenes, la API local con su panel web y la aplicación de macOS.
 
 Suaya lee lo que otros escribieron: archivos de configuración, llaves, certificados, binarios, imágenes de contenedor, respuestas de servidores y CBOM de otras herramientas. Todo eso puede estar dañado o haber sido preparado por un atacante. Este documento describe qué protege Suaya, de quién y cómo, para orientar a quien lo use, lo revise o lo audite.
 
@@ -13,6 +11,8 @@ Suaya lee lo que otros escribieron: archivos de configuración, llaves, certific
 3. **La integridad del inventario.** Un CBOM que esconde un activo vulnerable o lo marca como conforme lleva a decisiones equivocadas.
 4. **La llave de firma de Suaya** de quien firma sus CBOM.
 5. **La cadena de suministro de Suaya**: que el binario que se descarga sea el que se compiló desde este código.
+6. **Las credenciales que Suaya usa** para leer un registro de imágenes, un clúster de Kubernetes o su propia API.
+7. **Los inventarios guardados por la API**, que son de quien los pidió.
 
 ## Adversarios
 
@@ -20,11 +20,37 @@ Suaya lee lo que otros escribieron: archivos de configuración, llaves, certific
 |---|---|---|
 | A1. Contenido malicioso en el sistema escaneado | Archivos, imágenes de contenedor, manifiestos | Ejecutar código, leer fuera de las rutas pedidas, bloquear el escaneo, esconder activos |
 | A2. Servidor o red hostil | Las respuestas de un servicio sondeado, un registro o una API de Kubernetes | Lo mismo que A1, más obtener credenciales |
-| A3. CBOM de terceros | Un JSON que se importa con `importar` | Inyectar activos falsos o hacer fallar el proceso |
+| A3. CBOM de terceros | Un JSON que se abre con `importar`, `reporte`, `comparar` o `tendencias` | Inyectar activos falsos, hacer fallar el proceso o ejecutar algo en el programa con que se abre el reporte |
 | A4. Lector del CBOM o del reporte | Acceso a los archivos generados | Obtener secretos del sistema inventariado |
 | A5. Atacante de la cadena de suministro | Una dependencia, el sistema de compilación o la descarga | Distribuir un binario alterado |
+| A6. Usuario o proceso local ante la API | Conexiones a `127.0.0.1`, con o sin un token válido | Adivinar un token, ver inventarios ajenos, escanear rutas no autorizadas o agotar el servicio |
 
 ## Controles
+
+### Texto ajeno en pantalla y en reportes (contra A1, A2 y A3)
+
+Sujetos de certificados, banners de SSH, registros de DNS y nombres de archivo los escribe otro. Con secuencias de escape podrían borrar la terminal y fingir un resultado sano.
+
+- Todo texto que entra al modelo, al diagnóstico o desde un CBOM pasa por `suaya_core::texto`: los caracteres de control y los bidireccionales de Unicode se muestran como `\u{1b}` y los saltos de línea como espacios. La manipulación queda a la vista en el inventario.
+- La línea de órdenes filtra además todo lo que imprime, también los errores (`crates/suaya-cli/src/terminal.rs`).
+- Los reportes HTML y Markdown escapan el HTML ajeno, y los CSV anteponen un apóstrofo a lo que una hoja de cálculo ejecutaría como fórmula.
+- El panel web inserta todo con `textContent` y su política de contenido solo admite recursos propios.
+- Pruebas: `crates/suaya-cli/tests/texto_hostil.rs`, con un CBOM y un servidor SSH hostiles.
+
+### API local (contra A6)
+
+- Escucha solo en loopback. Para acceso remoto hace falta un proxy TLS con sus propios controles.
+- Tokens aleatorios de 48 bytes con vencimiento; se guarda solo su SHA-256 y se comparan en tiempo constante.
+- El cliente elige alias que configuró el operador; nunca envía rutas, URL ni servicios, y los campos desconocidos se rechazan. Un inventario ajeno responde 404.
+- Límites: 60 peticiones por minuto y usuario; 600 para las no autenticadas, en una cuenta aparte que no afecta a los demás; 2 escaneos a la vez, 4 KiB por petición y cuotas de almacenamiento.
+- Cada conexión tiene 10 segundos para completar su cabecera y 10 para el cuerpo, y hay un tope de 128 simultáneas (`crates/suaya-api/src/servidor.rs`).
+- El registro de eventos anota usuario, operación y resultado; nunca tokens, direcciones, rutas ni contenido.
+
+### Credenciales en uso (contra A2)
+
+- Las contraseñas, tokens, frases de paso, llaves derivadas y copias descifradas de llaves se borran de la memoria al dejar de usarse (`zeroize`); AWS-LC borra las suyas.
+- Es una defensa parcial: una frase de paso sigue en el entorno del proceso mientras Suaya corre, los analizadores de JSON y YAML hacen copias propias y el sistema puede escribir memoria en disco.
+- Un kubeconfig puede pedir que se ejecute un complemento `exec`, y una configuración de Docker, un ayudante de credenciales, igual que con `kubectl` y `docker`. Use solo archivos de configuración de confianza.
 
 ### Material secreto (contra A4)
 
@@ -45,8 +71,8 @@ Suaya lee lo que otros escribieron: archivos de configuración, llaves, certific
 ### Red (contra A2)
 
 - Solo se usa la red cuando se pide de forma explícita, y solo contra los objetivos que la persona nombra: Suaya no recorre rangos de direcciones ni descubre puertos.
-- El sondeo TLS y SSH no envía datos de aplicación ni credenciales. Para inventariar lo que el servidor ofrece acepta cualquier certificado, pero nunca continúa la conexión después del saludo.
-- Las conexiones a registros y a la API de Kubernetes sí verifican el certificado contra las raíces del sistema o la autoridad configurada, y nunca envían credenciales a un servidor cuyo certificado no se verificó. Las credenciales de un registro solo se envían al registro al que pertenecen.
+- El sondeo TLS, SSH, IKEv2 y DNS no envía datos de aplicación ni credenciales. Para inventariar lo que el servidor ofrece, el saludo TLS acepta cualquier certificado (un inventario que rechazara los vencidos no los reportaría), pero nunca continúa la conexión después del saludo. El diagnóstico registra si un cliente estándar lo habría aceptado.
+- Las conexiones a registros, a la API de Kubernetes y a proveedores de identidad sí verifican el certificado contra las raíces del sistema o la autoridad configurada, y nunca envían credenciales a un servidor cuyo certificado no se verificó; `insecure-skip-tls-verify` del kubeconfig se rechaza. Las credenciales de un registro solo se envían al registro al que pertenecen.
 - La orden `kubernetes` solo hace lecturas (`GET`).
 
 ### Integridad del inventario (contra A1 y A3)

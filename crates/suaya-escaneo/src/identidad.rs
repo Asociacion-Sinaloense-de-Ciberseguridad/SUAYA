@@ -109,11 +109,13 @@ pub fn desde_pkcs8(oid: &str, privada: &[u8]) -> Option<String> {
         OID_ED25519 => {
             // CurvePrivateKey ::= OCTET STRING (la semilla de 32 bytes).
             let (_, o) = parse_der(privada).ok()?;
-            let semilla: [u8; 32] = o.as_slice().ok()?.try_into().ok()?;
+            let semilla: zeroize::Zeroizing<[u8; 32]> =
+                zeroize::Zeroizing::new(o.as_slice().ok()?.try_into().ok()?);
             // La llave pública se deriva de la semilla con AWS-LC, el mismo
             // proveedor criptográfico del resto de Suaya.
             use aws_lc_rs::signature::KeyPair;
-            let par = aws_lc_rs::signature::Ed25519KeyPair::from_seed_unchecked(&semilla).ok()?;
+            let par = aws_lc_rs::signature::Ed25519KeyPair::from_seed_unchecked(semilla.as_slice())
+                .ok()?;
             Some(bytes(par.public_key().as_ref()))
         }
         _ => None,

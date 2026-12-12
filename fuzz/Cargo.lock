@@ -891,7 +891,7 @@ dependencies = [
 
 [[package]]
 name = "suaya-core"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "regex",
  "serde",
@@ -901,7 +901,7 @@ dependencies = [
 
 [[package]]
 name = "suaya-escaneo"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "aho-corasick",
  "aws-lc-rs",
@@ -920,6 +920,7 @@ dependencies = [
  "time",
  "walkdir",
  "x509-parser",
+ "zeroize",
 ]
 
 [[package]]
@@ -934,7 +935,7 @@ dependencies = [
 
 [[package]]
 name = "suaya-red"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "base64",
  "hex",
@@ -948,6 +949,7 @@ dependencies = [
  "time",
  "uuid",
  "yaml-rust2",
+ "zeroize",
 ]
 
 [[package]]

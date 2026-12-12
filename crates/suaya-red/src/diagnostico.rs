@@ -304,6 +304,16 @@ pub struct Diagnostico {
     pub recetas: Vec<RecetaDiag>,
 }
 
+fn linea(t: &mut String) {
+    if let std::borrow::Cow::Owned(x) = suaya_core::texto::una_linea(t) {
+        *t = x;
+    }
+}
+
+fn lineas<'a>(textos: impl IntoIterator<Item = &'a mut String>) {
+    textos.into_iter().for_each(linea);
+}
+
 impl Diagnostico {
     fn nuevo(o: &Objetivo) -> Self {
         Self {
@@ -325,6 +335,179 @@ impl Diagnostico {
             identidad: None,
             hallazgos: Vec::new(),
             recetas: Vec::new(),
+        }
+    }
+
+    /// Quita los caracteres de control de todo lo que escribió el servidor: sin
+    /// esto, un banner o un certificado podría borrar la pantalla y fingir un
+    /// resultado sano. Cada `struct` se desarma por completo para que un campo
+    /// nuevo no compile hasta decidir si necesita limpieza.
+    fn limpiar(&mut self) {
+        let Self {
+            objetivo,
+            protocolo: _,
+            conectividad,
+            tls,
+            certificados,
+            ssh,
+            ike,
+            dns,
+            identidad,
+            hallazgos,
+            recetas: _,
+        } = self;
+        linea(objetivo);
+        let Conectividad {
+            resolucion_ms: _,
+            error_resolucion,
+            direcciones,
+            direccion_usada,
+            starttls,
+            saludo_ms: _,
+        } = conectividad;
+        lineas(
+            [error_resolucion, direccion_usada, starttls]
+                .into_iter()
+                .flatten(),
+        );
+        for Direccion { ip, error, .. } in direcciones {
+            linea(ip);
+            lineas(error);
+        }
+        if let Some(IntercambioTls { moderno, clasico }) = tls {
+            for s in [moderno, clasico] {
+                let SaludoTls {
+                    cliente: _,
+                    exito: _,
+                    error,
+                    version,
+                    suite,
+                    grupo,
+                    riesgo_grupo: _,
+                    reintento: _,
+                    alpn,
+                    esquema_firma,
+                    firma_verificada: _,
+                    milisegundos: _,
+                } = s;
+                lineas(
+                    [error, version, suite, grupo, alpn, esquema_firma]
+                        .into_iter()
+                        .flatten(),
+                );
+            }
+        }
+        if let Some(CadenaCertificados {
+            error_validacion,
+            error_nombre,
+            ocsp_engrapado: _,
+            bytes: _,
+            orden_correcto: _,
+            incluye_raiz: _,
+            certificados,
+        }) = certificados
+        {
+            lineas([error_validacion, error_nombre].into_iter().flatten());
+            for c in certificados {
+                let CertificadoDiag {
+                    nombre,
+                    sujeto,
+                    emisor,
+                    nombres_alternativos,
+                    no_antes,
+                    no_despues,
+                    dias_restantes: _,
+                    es_ca: _,
+                    autofirmado: _,
+                    algoritmo_llave,
+                    tamano_llave: _,
+                    riesgo_llave: _,
+                    algoritmo_firma,
+                    riesgo_firma: _,
+                    huella_sha256: _,
+                    bytes: _,
+                } = c;
+                lineas([
+                    nombre,
+                    sujeto,
+                    emisor,
+                    no_antes,
+                    no_despues,
+                    algoritmo_llave,
+                    algoritmo_firma,
+                ]);
+                lineas(nombres_alternativos);
+            }
+        }
+        if let Some(IntercambioSsh {
+            identificacion,
+            kex,
+            kex_poscuanticos,
+            llaves_host,
+            cifrados,
+            macs,
+            extensiones,
+            kex_estricto: _,
+        }) = ssh
+        {
+            linea(identificacion);
+            for l in [
+                kex,
+                kex_poscuanticos,
+                llaves_host,
+                cifrados,
+                macs,
+                extensiones,
+            ] {
+                lineas(l);
+            }
+        }
+        if let Some(IntercambioIke {
+            grupos,
+            preferido,
+            elegidas,
+            mlkem,
+            acepta_3des: _,
+            acepta_sha1: _,
+        }) = ike
+        {
+            lineas(grupos);
+            lineas(elegidas);
+            lineas([preferido, mlkem].into_iter().flatten());
+        }
+        if let Some(IntercambioDns {
+            resolvedor,
+            validada: _,
+            llaves,
+            delegaciones,
+            firmas,
+            caa,
+            tlsa,
+            dkim,
+        }) = dns
+        {
+            linea(resolvedor);
+            for l in [llaves, delegaciones, firmas, caa, tlsa, dkim] {
+                lineas(l);
+            }
+        }
+        if let Some(IntercambioIdentidad {
+            documento,
+            emisor,
+            algoritmos,
+            jwks,
+            llaves,
+            certificados,
+        }) = identidad
+        {
+            linea(documento);
+            lineas([emisor, jwks].into_iter().flatten());
+            for l in [algoritmos, llaves, certificados] {
+                lineas(l);
+            }
+        }
+        for h in hallazgos {
+            linea(&mut h.mensaje);
         }
     }
 
@@ -512,6 +695,7 @@ pub(crate) fn diagnosticar_uno(
     verificador: Option<&Arc<WebPkiServerVerifier>>,
 ) -> Diagnostico {
     let mut d = diagnosticar_sin_recetas(o, c, op, verificador);
+    d.limpiar();
     asignar_recetas(&mut d, c);
     d
 }

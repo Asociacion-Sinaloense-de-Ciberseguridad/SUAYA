@@ -1,5 +1,18 @@
 # Cambios
 
+## [1.8.1] - 2026-12-12
+
+### Seguridad
+- Texto ajeno con secuencias de escape (CWE-150): un banner de SSH, un certificado, un nombre de archivo o un CBOM de terceros podía borrar la terminal y fingir un resultado sano. Los caracteres de control y los bidireccionales de Unicode se muestran ahora como `\u{1b}` en la pantalla, el CBOM, los reportes y el diagnóstico.
+- `tendencias` protege contra fórmulas (CWE-1236) la fecha y el sistema en CSV, y contra HTML la fecha en Markdown. Los CSV cubren también fórmulas tras espacios y en ancho completo.
+- API: plazo de 10 segundos para la cabecera y otro para el cuerpo, y tope de 128 conexiones (CWE-400). Antes, una conexión a medias quedaba abierta sin límite.
+- Contraseñas, tokens, frases de paso, llaves derivadas y copias descifradas de llaves se borran de la memoria al dejar de usarse (CWE-226).
+- El cliente HTTP rechaza rutas con caracteres de control o espacios.
+- Modelo de amenazas y alcance de auditoría al día con la API, el panel y los protocolos de la 1.7; [revisión de la auditoría automática de la 1.8.0](docs/auditoria-1.8.md).
+
+### Correcciones
+- `suaya ... | head` ya no termina con un pánico por tubería cerrada.
+
 ## [1.8.0] - 2026-12-09
 
 ### Interfaz e identidad visual

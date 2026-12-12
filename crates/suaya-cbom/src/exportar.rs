@@ -119,6 +119,8 @@ pub fn generar(inv: &Inventario, c: &Conocimiento, op: &OpcionesCbom) -> Value {
         documento["definitions"] = definiciones;
         documento["declarations"] = declaraciones;
     }
+    // Los detalles (sujetos, emisores, comentarios) no pasan por el modelo.
+    crate::limpiar_json(&mut documento);
     documento
 }
 

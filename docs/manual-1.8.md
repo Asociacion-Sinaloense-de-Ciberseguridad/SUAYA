@@ -28,12 +28,12 @@ Cada [publicación](https://github.com/Asociacion-Sinaloense-de-Ciberseguridad/S
 
 ```sh
 sh instalar.sh                 # macOS y Linux; PREFIJO="$HOME/.local" para no usar sudo
-suaya --version                # suaya 1.8.0
+suaya --version                # suaya 1.8.1
 ```
 
 ### Aplicación de macOS
 
-La aplicación se construye con `SUAYA_DMG=1 bash empaquetado/build-macos.sh`, que deja `build/SUAYA-1.8.0-macos-arm64.dmg` (arrastre `SUAYA.app` a Aplicaciones). Tiene firma local ad hoc; la primera vez puede pedirle que la abra con clic derecho > Abrir. Una distribución pública requiere Developer ID y notarización.
+La aplicación se construye con `SUAYA_DMG=1 bash empaquetado/build-macos.sh`, que deja `build/SUAYA-1.8.1-macos-arm64.dmg` (arrastre `SUAYA.app` a Aplicaciones). Tiene firma local ad hoc; la primera vez puede pedirle que la abra con clic derecho > Abrir. Una distribución pública requiere Developer ID y notarización.
 
 ### Desde la fuente
 

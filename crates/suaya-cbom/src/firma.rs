@@ -17,9 +17,11 @@ use aws_lc_rs::signature::{
 };
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
+use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256, Sha512};
 use suaya_core::t;
+use zeroize::Zeroizing;
 
 pub const ALGORITMO: &str = "ML-DSA-65+Ed25519";
 const FORMATO_PRIVADA: &str = "suaya-llave-firma-1";
@@ -32,12 +34,23 @@ fn error(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
-/// Par de llaves compuesto.
+/// Par de llaves compuesto. Las copias en PKCS#8 se borran de la memoria al
+/// soltarlo; AWS-LC borra las suyas.
 pub struct Llaves {
     ml_dsa: PqdsaKeyPair,
     ed25519: Ed25519KeyPair,
-    pkcs8_ml_dsa: Vec<u8>,
-    pkcs8_ed25519: Vec<u8>,
+    pkcs8_ml_dsa: Zeroizing<Vec<u8>>,
+    pkcs8_ed25519: Zeroizing<Vec<u8>>,
+}
+
+/// Parte secreta de una llave privada serializada. Los campos apuntan al texto
+/// descifrado, que se borra, en vez de copiarlo.
+#[derive(Deserialize)]
+struct Secreto<'a> {
+    #[serde(borrow)]
+    ml_dsa_65_pkcs8: &'a str,
+    #[serde(borrow)]
+    ed25519_pkcs8: &'a str,
 }
 
 /// Llave pública compuesta.
@@ -99,15 +112,20 @@ impl Llaves {
     pub fn generar() -> Result<Self, String> {
         let rng = SystemRandom::new();
         let ml = PqdsaKeyPair::generate(&ML_DSA_65_SIGNING).map_err(error)?;
-        let pkcs8_ml_dsa = ml.to_pkcs8v1().map_err(error)?.as_ref().to_vec();
-        let pkcs8_ed25519 = Ed25519KeyPair::generate_pkcs8(&rng)
-            .map_err(error)?
-            .as_ref()
-            .to_vec();
+        let pkcs8_ml_dsa = Zeroizing::new(ml.to_pkcs8v1().map_err(error)?.as_ref().to_vec());
+        let pkcs8_ed25519 = Zeroizing::new(
+            Ed25519KeyPair::generate_pkcs8(&rng)
+                .map_err(error)?
+                .as_ref()
+                .to_vec(),
+        );
         Self::desde_pkcs8(pkcs8_ml_dsa, pkcs8_ed25519)
     }
 
-    fn desde_pkcs8(pkcs8_ml_dsa: Vec<u8>, pkcs8_ed25519: Vec<u8>) -> Result<Self, String> {
+    fn desde_pkcs8(
+        pkcs8_ml_dsa: Zeroizing<Vec<u8>>,
+        pkcs8_ed25519: Zeroizing<Vec<u8>>,
+    ) -> Result<Self, String> {
         Ok(Self {
             ml_dsa: PqdsaKeyPair::from_pkcs8(&ML_DSA_65_SIGNING, &pkcs8_ml_dsa).map_err(error)?,
             ed25519: Ed25519KeyPair::from_pkcs8(&pkcs8_ed25519).map_err(error)?,
@@ -125,17 +143,22 @@ impl Llaves {
 
     /// Serializa la llave privada; con `clave`, cifrada con PBKDF2 y AES-256-GCM.
     pub fn a_json(&self, clave: Option<&str>) -> Result<Value, String> {
-        let secreto = json!({
-            "ml_dsa_65_pkcs8": B64.encode(&self.pkcs8_ml_dsa),
-            "ed25519_pkcs8": B64.encode(&self.pkcs8_ed25519),
-        });
+        let ml = Zeroizing::new(B64.encode(&self.pkcs8_ml_dsa));
+        let ed = Zeroizing::new(B64.encode(&self.pkcs8_ed25519));
         let mut v = json!({
             "formato": FORMATO_PRIVADA,
             "algoritmo": ALGORITMO,
             "publica": self.publica().a_json(),
         });
         match clave {
-            None => v["secreto"] = secreto,
+            // Sin frase de paso la llave va en claro al archivo, por decisión de
+            // quien la genera.
+            None => {
+                v["secreto"] = json!({
+                    "ml_dsa_65_pkcs8": ml.as_str(),
+                    "ed25519_pkcs8": ed.as_str(),
+                });
+            }
             Some(c) => {
                 let rng = SystemRandom::new();
                 let mut sal = [0u8; 16];
@@ -143,12 +166,26 @@ impl Llaves {
                 rng.fill(&mut sal).map_err(error)?;
                 rng.fill(&mut nonce).map_err(error)?;
                 let llave = derivar(c, &sal, ITERACIONES)?;
-                let mut datos = serde_json::to_vec(&secreto).map_err(error)?;
+                // Capacidad exacta, con la etiqueta: si el búfer creciera, el
+                // texto en claro quedaría en la copia anterior. Base64 no
+                // necesita escapes de JSON.
+                let partes = [
+                    r#"{"ed25519_pkcs8":""#,
+                    ed.as_str(),
+                    r#"","ml_dsa_65_pkcs8":""#,
+                    ml.as_str(),
+                    r#""}"#,
+                ];
+                let largo: usize = partes.iter().map(|p| p.len()).sum();
+                let mut datos = Zeroizing::new(Vec::with_capacity(largo + AES_256_GCM.tag_len()));
+                partes
+                    .iter()
+                    .for_each(|p| datos.extend_from_slice(p.as_bytes()));
                 llave
                     .seal_in_place_append_tag(
                         Nonce::assume_unique_for_key(nonce),
                         Aad::from(FORMATO_PRIVADA.as_bytes()),
-                        &mut datos,
+                        &mut *datos,
                     )
                     .map_err(error)?;
                 v["cifrado"] = json!({
@@ -157,7 +194,7 @@ impl Llaves {
                     "sal": B64.encode(sal),
                     "aead": "AES-256-GCM",
                     "nonce": B64.encode(nonce),
-                    "datos": B64.encode(&datos),
+                    "datos": B64.encode(datos.as_slice()),
                 });
             }
         }
@@ -171,7 +208,13 @@ impl Llaves {
                 "not a Suaya signing private key"
             ));
         }
-        let secreto: Value = if let Some(c) = v.get("cifrado") {
+        let decodificar = |s: &Secreto<'_>| -> Result<Self, String> {
+            Self::desde_pkcs8(
+                Zeroizing::new(B64.decode(s.ml_dsa_65_pkcs8).map_err(error)?),
+                Zeroizing::new(B64.decode(s.ed25519_pkcs8).map_err(error)?),
+            )
+        };
+        if let Some(c) = v.get("cifrado") {
             let clave = clave.ok_or_else(|| {
                 t!(
                     "la llave está cifrada: indique la frase de paso",
@@ -201,7 +244,7 @@ impl Llaves {
             let nonce: [u8; 12] = b("nonce")?
                 .try_into()
                 .map_err(|_| t!("nonce inválido", "invalid nonce"))?;
-            let mut datos = b("datos")?;
+            let mut datos = Zeroizing::new(b("datos")?);
             let claro = llave
                 .open_in_place(
                     Nonce::assume_unique_for_key(nonce),
@@ -209,31 +252,31 @@ impl Llaves {
                     &mut datos,
                 )
                 .map_err(|_| t!("frase de paso incorrecta", "wrong passphrase"))?;
-            serde_json::from_slice(claro).map_err(error)?
-        } else {
-            v["secreto"].clone()
-        };
+            return decodificar(&serde_json::from_slice(claro).map_err(error)?);
+        }
         let campo = |k: &str| {
-            secreto[k]
+            v["secreto"][k]
                 .as_str()
                 .ok_or_else(|| t!("falta el campo {k}", "missing field {k}"))
-                .and_then(|s| B64.decode(s).map_err(error))
         };
-        Self::desde_pkcs8(campo("ml_dsa_65_pkcs8")?, campo("ed25519_pkcs8")?)
+        decodificar(&Secreto {
+            ml_dsa_65_pkcs8: campo("ml_dsa_65_pkcs8")?,
+            ed25519_pkcs8: campo("ed25519_pkcs8")?,
+        })
     }
 }
 
 fn derivar(clave: &str, sal: &[u8], iteraciones: u32) -> Result<LessSafeKey, String> {
-    let mut llave = [0u8; 32];
+    let mut llave = Zeroizing::new([0u8; 32]);
     aws_lc_rs::pbkdf2::derive(
         aws_lc_rs::pbkdf2::PBKDF2_HMAC_SHA256,
         std::num::NonZeroU32::new(iteraciones).ok_or("iteraciones")?,
         sal,
         clave.as_bytes(),
-        &mut llave,
+        llave.as_mut_slice(),
     );
     Ok(LessSafeKey::new(
-        UnboundKey::new(&AES_256_GCM, &llave).map_err(error)?,
+        UnboundKey::new(&AES_256_GCM, llave.as_slice()).map_err(error)?,
     ))
 }
 

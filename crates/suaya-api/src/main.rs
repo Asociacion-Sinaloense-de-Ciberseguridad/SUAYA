@@ -94,11 +94,15 @@ async fn main() -> anyhow::Result<()> {
     });
     let listener = tokio::net::TcpListener::bind(args.listen).await?;
     eprintln!("SUAYA API {} en {}", env!("CARGO_PKG_VERSION"), args.listen);
-    axum::serve(listener, suaya_api::router(state))
-        .with_graceful_shutdown(async {
+    suaya_api::servidor::servir(
+        listener,
+        suaya_api::router(state),
+        suaya_api::servidor::PLAZO_CABECERA,
+        async {
             let _ = tokio::signal::ctrl_c().await;
-        })
-        .await?;
+        },
+    )
+    .await?;
     Ok(())
 }
 
