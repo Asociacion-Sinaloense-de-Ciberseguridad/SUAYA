@@ -197,10 +197,11 @@ pub fn como_markdown(serie: &[Punto]) -> String {
     let _ = writeln!(s, "| {} |", encabezados().join(" | "));
     let _ = writeln!(s, "|---|{}", "---:|".repeat(9));
     for p in serie {
-        let _ = writeln!(s, "| {} |", fila(p).join(" | "));
+        let celdas = fila(p).map(|x| crate::reporte::celda(&x));
+        let _ = writeln!(s, "| {} |", celdas.join(" | "));
     }
     if let Some(r) = resumen(serie) {
-        let _ = writeln!(s, "\n{r}");
+        let _ = writeln!(s, "\n{}", crate::reporte::celda(&r));
     }
     s
 }
@@ -211,15 +212,12 @@ pub fn como_csv(serie: &[Punto]) -> String {
         "fecha,sistema,total,criticos,altos,medios,bajos,informativos,protegidos,vulnerables,inseguros,no_conformes,expuestos_mosca\r\n",
     );
     for p in serie {
-        let sistema = if p.sistema.contains([',', '"', '\n']) {
-            format!("\"{}\"", p.sistema.replace('"', "\"\""))
-        } else {
-            p.sistema.clone()
-        };
+        // El sistema y la fecha salen del CBOM, que puede ser de terceros.
+        let sistema = crate::formatos::celda_csv(&p.sistema);
         let _ = write!(
             s,
             "{},{sistema},{},{},{},{},{},{},{},{},{},{},{}\r\n",
-            p.fecha,
+            crate::formatos::celda_csv(&p.fecha),
             p.total,
             p.por_prioridad[0],
             p.por_prioridad[1],

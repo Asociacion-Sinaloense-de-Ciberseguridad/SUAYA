@@ -12,6 +12,8 @@ Nos comprometemos a confirmar la recepción en un máximo de 5 días hábiles y 
 
 - Que Suaya copie material secreto (llaves privadas, contraseñas) al CBOM, al reporte o a la salida en pantalla.
 - Que un archivo manipulado provoque ejecución de código, lectura fuera de las rutas indicadas o un bloqueo del escaneo.
+- Que el texto de un certificado, un servidor o un CBOM ajeno controle la terminal, el navegador o la hoja de cálculo de quien lee el resultado.
+- Que la API local entregue un inventario a quien no es su dueño, o acepte una ruta o un servicio que el operador no autorizó.
 - Que la clasificación marque como conforme un activo que está roto (falso negativo grave).
 
 ## Prácticas del proyecto

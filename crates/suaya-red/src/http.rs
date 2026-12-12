@@ -13,18 +13,19 @@ use std::time::Duration;
 
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName};
+use zeroize::Zeroizing;
 
 /// Tope de respuesta: la lista de Secrets de un clúster grande cabe holgada.
 const MAXIMO_RESPUESTA: usize = 256 * 1024 * 1024;
 /// Tope de la cabecera de una respuesta.
 const MAXIMO_CABECERA: usize = 64 * 1024;
 
-/// Credenciales para el servidor.
+/// Credenciales para el servidor. Se borran de la memoria al soltarlas.
 #[derive(Clone, Default)]
 pub struct Credenciales {
-    pub token: Option<String>,
+    pub token: Option<Zeroizing<String>>,
     /// Certificado de cliente y llave privada, en PEM.
-    pub certificado_cliente: Option<(Vec<u8>, Vec<u8>)>,
+    pub certificado_cliente: Option<(Vec<u8>, Zeroizing<Vec<u8>>)>,
 }
 
 /// Configuración de TLS del servidor.
@@ -330,12 +331,23 @@ fn leer_respuesta(mut r: Box<dyn BufRead>) -> Result<RespuestaFlujo, String> {
     })
 }
 
+/// `Basic <base64>` de `usuario:clave`, sin dejar copias del secreto.
+pub(crate) fn encabezado_basic(usuario_y_clave: &[u8]) -> Zeroizing<String> {
+    use base64::Engine;
+    let mut s = Zeroizing::new(String::with_capacity(
+        6 + usuario_y_clave.len().div_ceil(3) * 4,
+    ));
+    s.push_str("Basic ");
+    base64::engine::general_purpose::STANDARD.encode_string(usuario_y_clave, &mut s);
+    s
+}
+
 /// Proxy HTTP para conexiones TLS, tomado de `HTTPS_PROXY` y `NO_PROXY`
 /// como hacen curl, Docker y kubectl.
 struct Proxy {
     host: String,
     puerto: u16,
-    autorizacion: Option<String>,
+    autorizacion: Option<Zeroizing<String>>,
 }
 
 /// ¿El host coincide con una entrada de `NO_PROXY`? Admite `*`, dominios
@@ -408,18 +420,25 @@ fn proxy_para(host: &str) -> Result<Option<Proxy>, String> {
         None => (None, resto),
     };
     let s = Servidor::interpretar(&format!("http://{direccion}"))?;
-    let autorizacion = credenciales.map(|c| {
-        use base64::Engine;
-        format!(
-            "Basic {}",
-            base64::engine::general_purpose::STANDARD.encode(c)
-        )
-    });
+    let autorizacion = credenciales.map(|c| encabezado_basic(c.as_bytes()));
     Ok(Some(Proxy {
         host: s.host,
         puerto: s.puerto,
         autorizacion,
     }))
+}
+
+/// Solicitud HTTP con sitio para las credenciales: si la cadena creciera, la
+/// copia anterior quedaría en memoria sin borrar.
+fn solicitud_con_capacidad(inicio: &str, secretos: usize) -> Zeroizing<String> {
+    let mut s = Zeroizing::new(String::with_capacity(inicio.len() + secretos + 256));
+    s.push_str(inicio);
+    s
+}
+
+fn agregar_encabezado(solicitud: &mut String, partes: &[&str]) {
+    partes.iter().for_each(|p| solicitud.push_str(p));
+    solicitud.push_str("\r\n");
 }
 
 fn tcp(host: &str, puerto: u16, tiempo: Duration) -> Result<TcpStream, String> {
@@ -454,9 +473,12 @@ fn conectar(servidor: &Servidor, tiempo: Duration) -> Result<TcpStream, String> 
     } else {
         format!("{}:{}", servidor.host, servidor.puerto)
     };
-    let mut solicitud = format!("CONNECT {destino} HTTP/1.1\r\nHost: {destino}\r\n");
+    let mut solicitud = solicitud_con_capacidad(
+        &format!("CONNECT {destino} HTTP/1.1\r\nHost: {destino}\r\n"),
+        p.autorizacion.as_ref().map_or(0, |a| a.len()),
+    );
     if let Some(a) = &p.autorizacion {
-        solicitud.push_str(&format!("Proxy-Authorization: {a}\r\n"));
+        agregar_encabezado(&mut solicitud, &["Proxy-Authorization: ", a]);
     }
     solicitud.push_str("\r\n");
     socket
@@ -524,10 +546,22 @@ pub fn abrir(
     } else {
         format!("{host}:{}", servidor.puerto)
     };
-    let mut solicitud = format!(
-        "GET {}{ruta} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: suaya/{}\r\nConnection: close\r\n",
-        servidor.prefijo,
-        suaya_core::VERSION
+    // La ruta puede salir de una redirección: un salto de línea partiría la
+    // solicitud en dos.
+    if [servidor.prefijo.as_str(), ruta, host.as_str()]
+        .iter()
+        .any(|t| t.chars().any(|c| c.is_control() || c == ' '))
+    {
+        return Err("ruta o servidor HTTP inválido".into());
+    }
+    let largo_encabezados: usize = encabezados.iter().map(|(k, v)| k.len() + v.len() + 4).sum();
+    let mut solicitud = solicitud_con_capacidad(
+        &format!(
+            "GET {}{ruta} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: suaya/{}\r\nConnection: close\r\n",
+            servidor.prefijo,
+            suaya_core::VERSION
+        ),
+        largo_encabezados + cred.token.as_ref().map_or(0, |t| t.len()),
     );
     if !encabezados
         .iter()
@@ -539,13 +573,13 @@ pub fn abrir(
         if k.contains(['\r', '\n']) || v.contains(['\r', '\n']) {
             return Err("encabezado HTTP inválido".into());
         }
-        solicitud.push_str(&format!("{k}: {v}\r\n"));
+        agregar_encabezado(&mut solicitud, &[k, ": ", v]);
     }
     if let Some(t) = &cred.token {
         if t.contains(['\r', '\n']) {
             return Err("token inválido".into());
         }
-        solicitud.push_str(&format!("Authorization: Bearer {t}\r\n"));
+        agregar_encabezado(&mut solicitud, &["Authorization: Bearer ", t]);
     }
     solicitud.push_str("\r\n");
     flujo
@@ -604,6 +638,33 @@ mod pruebas {
         );
         let r = interpretar_respuesta(b"HTTP/1.1 200 OK\r\n\r\nhasta el cierre").unwrap();
         assert_eq!(r.cuerpo, b"hasta el cierre");
+    }
+
+    #[test]
+    fn una_ruta_con_saltos_no_agrega_encabezados() {
+        let escucha = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let puerto = escucha.local_addr().unwrap().port();
+        let servidor = Servidor::interpretar(&format!("http://127.0.0.1:{puerto}")).unwrap();
+        for ruta in ["/a\r\nX-Otro: 1", "/a\rX-Otro: 1", "/a b"] {
+            let e = get(
+                &servidor,
+                ruta,
+                &Credenciales::default(),
+                &ConfianzaTls::default(),
+                Duration::from_secs(1),
+            )
+            .err()
+            .unwrap();
+            assert!(e.contains("inválido"), "{e}");
+        }
+    }
+
+    #[test]
+    fn credenciales_basic() {
+        assert_eq!(
+            encabezado_basic(b"Aladdin:open sesame").as_str(),
+            "Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ=="
+        );
     }
 
     #[test]

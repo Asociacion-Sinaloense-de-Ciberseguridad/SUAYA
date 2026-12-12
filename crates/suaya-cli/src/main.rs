@@ -16,6 +16,21 @@ use suaya_core::{
 use suaya_escaneo::{Opciones, escanear_con_imagenes};
 use suaya_red::{Objetivo, registro, sondear};
 
+mod terminal;
+
+// Estas macros tapan a las de la biblioteca estándar en todo el archivo: lo que
+// se imprime pasa siempre por el filtro de caracteres de control.
+macro_rules! print {
+    ($($a:tt)*) => { terminal::salida(&format!($($a)*)) };
+}
+macro_rules! println {
+    () => { terminal::salida("\n") };
+    ($($a:tt)*) => { terminal::salida(&format!("{}\n", format_args!($($a)*))) };
+}
+macro_rules! eprintln {
+    ($($a:tt)*) => { terminal::error(&format!("{}\n", format_args!($($a)*))) };
+}
+
 /// `println!` en el idioma actual.
 macro_rules! decir {
     ($es:literal, $en:literal $(, $a:expr)* $(,)?) => {
@@ -1009,6 +1024,14 @@ fn escribir_privado(ruta: &std::path::Path, datos: &[u8]) -> Result<()> {
     Ok(())
 }
 
+/// Frase de paso de una variable de entorno; se borra de la memoria al soltarla.
+fn frase_de_paso(variable: &str) -> Option<zeroize::Zeroizing<String>> {
+    std::env::var(variable)
+        .ok()
+        .filter(|c| !c.is_empty())
+        .map(zeroize::Zeroizing::new)
+}
+
 fn firmar_archivo(
     cbom: &std::path::Path,
     llave: &std::path::Path,
@@ -1016,12 +1039,13 @@ fn firmar_archivo(
     destino: &std::path::Path,
 ) -> Result<()> {
     let texto = leer_limitado(llave)
+        .map(zeroize::Zeroizing::new)
         .with_context(|| suaya_core::t!("al leer {}", "reading {}", llave.display()))?;
     let v: serde_json::Value = serde_json::from_slice(&texto)
         .with_context(|| suaya_core::t!("{} no es JSON", "{} is not JSON", llave.display()))?;
-    let clave = std::env::var(clave_env).ok().filter(|c| !c.is_empty());
-    let llaves =
-        suaya_cbom::firma::Llaves::desde_json(&v, clave.as_deref()).map_err(anyhow::Error::msg)?;
+    let clave = frase_de_paso(clave_env);
+    let llaves = suaya_cbom::firma::Llaves::desde_json(&v, clave.as_ref().map(|c| c.as_str()))
+        .map_err(anyhow::Error::msg)?;
     let documento = leer_limitado(cbom)
         .with_context(|| suaya_core::t!("al leer {}", "reading {}", cbom.display()))?;
     let fecha = time::OffsetDateTime::now_utc()
@@ -1558,13 +1582,14 @@ fn ejecutar(cli: Cli) -> Result<ExitCode> {
 
         Orden::Llaves { prefijo, clave_env } => {
             let llaves = suaya_cbom::firma::Llaves::generar().map_err(anyhow::Error::msg)?;
-            let clave = std::env::var(&clave_env).ok().filter(|c| !c.is_empty());
+            let clave = frase_de_paso(&clave_env);
             let privada = con_sufijo(&prefijo, ".privada.json");
             let publica = con_sufijo(&prefijo, ".publica.json");
             let json_privada = llaves
-                .a_json(clave.as_deref())
+                .a_json(clave.as_ref().map(|c| c.as_str()))
                 .map_err(anyhow::Error::msg)?;
-            escribir_privado(&privada, &serde_json::to_vec_pretty(&json_privada)?)?;
+            let serializada = zeroize::Zeroizing::new(serde_json::to_vec_pretty(&json_privada)?);
+            escribir_privado(&privada, &serializada)?;
             escribir_atomico(
                 &publica,
                 serde_json::to_vec_pretty(&llaves.publica().a_json())?,

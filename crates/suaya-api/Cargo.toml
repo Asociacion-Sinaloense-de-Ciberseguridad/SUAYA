@@ -19,10 +19,14 @@ time.workspace = true
 anyhow.workspace = true
 clap = { workspace = true, features = ["derive"] }
 axum = "0.8"
+# Ya vienen con axum; se usan directo para poner plazo a las conexiones.
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["service", "tokio"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
 rusqlite = { version = "0.41", features = ["bundled"] }
 subtle = "2.6"
 [dev-dependencies]
+tokio = { version = "1", features = ["io-util"] }
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
 [lints]

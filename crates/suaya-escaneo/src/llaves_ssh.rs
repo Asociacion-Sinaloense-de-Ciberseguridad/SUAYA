@@ -125,7 +125,7 @@ fn activos_de_publica(
     if let Some(m) = v.last_mut()
         && !k.comment().is_empty()
     {
-        m.nombre = format!("{} ({})", m.nombre, k.comment());
+        m.renombrar(format!("{} ({})", m.nombre, k.comment()));
     }
     v
 }

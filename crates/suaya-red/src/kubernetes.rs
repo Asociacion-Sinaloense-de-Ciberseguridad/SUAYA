@@ -16,6 +16,7 @@ use suaya_core::{Activo, Conocimiento, Detalles, Garantia};
 use suaya_escaneo::Archivo;
 use suaya_escaneo::api::{activos_certificado, analizar_texto_pem};
 use yaml_rust2::{Yaml, YamlLoader};
+use zeroize::Zeroizing;
 
 use crate::http::{ConfianzaTls, Credenciales, Servidor, get};
 
@@ -101,7 +102,7 @@ fn credenciales_exec(exec: &Yaml) -> Result<Credenciales, String> {
             r#"{{"apiVersion":"{version}","kind":"ExecCredential","spec":{{"interactive":false}}}}"#
         ),
     );
-    let salida = proceso
+    let mut salida = proceso
         .stdin(std::process::Stdio::null())
         .output()
         .map_err(|e| {
@@ -113,16 +114,17 @@ fn credenciales_exec(exec: &Yaml) -> Result<Credenciales, String> {
             String::from_utf8_lossy(&salida.stderr).trim()
         ));
     }
-    let v: Value = serde_json::from_slice(&salida.stdout)
+    let respuesta = Zeroizing::new(std::mem::take(&mut salida.stdout));
+    let v: Value = serde_json::from_slice(&respuesta)
         .map_err(|e| format!("respuesta de exec inválida: {e}"))?;
     let estado = &v["status"];
     Ok(Credenciales {
-        token: estado["token"].as_str().map(str::to_string),
+        token: estado["token"].as_str().map(|t| t.to_string().into()),
         certificado_cliente: match (
             estado["clientCertificateData"].as_str(),
             estado["clientKeyData"].as_str(),
         ) {
-            (Some(c), Some(k)) => Some((c.as_bytes().to_vec(), k.as_bytes().to_vec())),
+            (Some(c), Some(k)) => Some((c.as_bytes().to_vec(), k.as_bytes().to_vec().into())),
             _ => None,
         },
     })
@@ -131,6 +133,7 @@ fn credenciales_exec(exec: &Yaml) -> Result<Credenciales, String> {
 /// Resuelve la conexión desde un kubeconfig.
 pub fn desde_kubeconfig(ruta: &Path, contexto: Option<&str>) -> Result<Conexion, String> {
     let texto_config = std::fs::read_to_string(ruta)
+        .map(Zeroizing::new)
         .map_err(|e| format!("no se pudo leer {}: {e}", ruta.display()))?;
     let docs = YamlLoader::load_from_str(&texto_config)
         .map_err(|e| format!("kubeconfig inválido: {e}"))?;
@@ -176,20 +179,20 @@ pub fn desde_kubeconfig(ruta: &Path, contexto: Option<&str>) -> Result<Conexion,
         }
         Some(u) => {
             let token = match (texto(&u["token"]), texto(&u["tokenFile"])) {
-                (Some(t), _) => Some(t),
-                (None, Some(f)) => Some(
-                    std::fs::read_to_string(base.join(&f))
-                        .map_err(|e| format!("no se pudo leer tokenFile: {e}"))?
-                        .trim()
-                        .to_string(),
-                ),
+                (Some(t), _) => Some(Zeroizing::new(t)),
+                (None, Some(f)) => {
+                    let t = std::fs::read_to_string(base.join(&f))
+                        .map(Zeroizing::new)
+                        .map_err(|e| format!("no se pudo leer tokenFile: {e}"))?;
+                    Some(t.trim().to_string().into())
+                }
                 _ => None,
             };
             let certificado = dato_o_archivo(u, "client-certificate", base)?;
             let llave = dato_o_archivo(u, "client-key", base)?;
             Credenciales {
                 token,
-                certificado_cliente: certificado.zip(llave),
+                certificado_cliente: certificado.zip(llave.map(Zeroizing::new)),
             }
         }
     };
@@ -207,6 +210,7 @@ pub fn dentro_del_cluster() -> Option<Result<Conexion, String>> {
     let puerto = std::env::var("KUBERNETES_SERVICE_PORT").unwrap_or_else(|_| "443".into());
     Some((|| {
         let token = std::fs::read_to_string(format!("{CUENTA_DE_SERVICIO}/token"))
+            .map(Zeroizing::new)
             .map_err(|e| e.to_string())?;
         let ca =
             std::fs::read(format!("{CUENTA_DE_SERVICIO}/ca.crt")).map_err(|e| e.to_string())?;
@@ -219,7 +223,7 @@ pub fn dentro_del_cluster() -> Option<Result<Conexion, String>> {
             contexto: "dentro-del-cluster".into(),
             servidor: Servidor::interpretar(&format!("https://{anfitrion}:{puerto}"))?,
             credenciales: Credenciales {
-                token: Some(token.trim().into()),
+                token: Some(token.trim().to_string().into()),
                 certificado_cliente: None,
             },
             confianza: ConfianzaTls {
@@ -374,11 +378,13 @@ pub fn inventariar(con: &Conexion, c: &Conocimiento, op: &Opciones) -> Result<Re
             };
             for (clave, valor) in datos {
                 let Some(b64) = valor.as_str() else { continue };
-                let Ok(bytes) = B64.decode(b64) else { continue };
+                let Ok(bytes) = B64.decode(b64).map(Zeroizing::new) else {
+                    continue;
+                };
                 if !bytes.windows(11).any(|w| w == b"-----BEGIN ") {
                     continue;
                 }
-                let texto_pem = String::from_utf8_lossy(&bytes).to_string();
+                let texto_pem = Zeroizing::new(String::from_utf8_lossy(&bytes).to_string());
                 let ubicacion = format!("k8s://{ctx}/{ns}/secret/{nombre}#{clave}");
                 let a = Archivo::nuevo(&ubicacion, Path::new(&ubicacion), &bytes, None);
                 let (activos, errores) = analizar_texto_pem(&texto_pem, &a, None, c);
@@ -504,7 +510,10 @@ mod pruebas {
         let c = desde_kubeconfig(&kc, None).unwrap();
         assert_eq!(c.contexto, "prod");
         assert_eq!(c.servidor.puerto, 6443);
-        assert_eq!(c.credenciales.token.as_deref(), Some("abc"));
+        assert_eq!(
+            c.credenciales.token.as_ref().map(|t| t.as_str()),
+            Some("abc")
+        );
         assert!(c.confianza.autoridad_pem.is_some());
         let c = desde_kubeconfig(&kc, Some("lab")).unwrap();
         assert!(!c.servidor.seguro && c.credenciales.token.is_none());

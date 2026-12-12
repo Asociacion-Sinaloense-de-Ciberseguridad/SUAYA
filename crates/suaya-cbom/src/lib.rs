@@ -25,5 +25,22 @@ pub use exportar::{OpcionesCbom, generar};
 pub use lectura::{CbomLeido, leer};
 pub use reporte::{reporte_html, reporte_markdown};
 
+/// Limpia los caracteres de control de cada texto de un documento (no de las
+/// claves): lo que sale de un CBOM acaba en terminales, hojas de cálculo y
+/// reportes. Ver [`suaya_core::texto`].
+fn limpiar_json(v: &mut serde_json::Value) {
+    use serde_json::Value;
+    match v {
+        Value::String(s) => {
+            if let std::borrow::Cow::Owned(x) = suaya_core::texto::una_linea(s) {
+                *s = x;
+            }
+        }
+        Value::Array(a) => a.iter_mut().for_each(limpiar_json),
+        Value::Object(o) => o.values_mut().for_each(limpiar_json),
+        _ => {}
+    }
+}
+
 /// Versión de la especificación CycloneDX que emite Suaya.
 pub const VERSION_CYCLONEDX: &str = "1.7";

@@ -390,15 +390,29 @@ pub struct Activo {
     pub organizacion: Option<ContextoOrganizacional>,
 }
 
+/// Texto de una línea sin caracteres de control (sin copiar si ya lo está).
+fn limpio(t: String) -> String {
+    match crate::texto::una_linea(&t) {
+        std::borrow::Cow::Borrowed(_) => t,
+        std::borrow::Cow::Owned(x) => x,
+    }
+}
+
 impl Activo {
+    /// Cambia el nombre, con la misma limpieza que [`Activo::nuevo`].
+    pub fn renombrar(&mut self, nombre: impl Into<String>) {
+        self.nombre = limpio(nombre.into());
+    }
+
     pub fn nuevo(
         referencia: impl Into<String>,
         nombre: impl Into<String>,
         detalles: Detalles,
     ) -> Self {
         Self {
-            referencia: referencia.into(),
-            nombre: nombre.into(),
+            // Todo esto puede venir de quien preparó el archivo o el servidor.
+            referencia: limpio(referencia.into()),
+            nombre: limpio(nombre.into()),
             detalles,
             contextos: Vec::new(),
             ubicaciones: Vec::new(),
@@ -433,7 +447,7 @@ impl Activo {
 
     pub fn agregar_ubicacion(&mut self, ruta: &str, linea: Option<u32>) {
         let u = Ubicacion {
-            ruta: ruta.to_string(),
+            ruta: crate::texto::una_linea(ruta).into_owned(),
             linea,
         };
         if !self.ubicaciones.contains(&u) {
@@ -444,7 +458,7 @@ impl Activo {
     pub fn relacionar(&mut self, tipo: &str, referencia: &str) {
         let r = Relacion {
             tipo: tipo.to_string(),
-            referencia: referencia.to_string(),
+            referencia: crate::texto::una_linea(referencia).into_owned(),
         };
         if !self.relaciones.contains(&r) {
             self.relaciones.push(r);
@@ -452,7 +466,7 @@ impl Activo {
     }
 
     pub fn advertir(&mut self, texto: impl Into<String>) {
-        let t = texto.into();
+        let t = limpio(texto.into());
         if !self.advertencias.contains(&t) {
             self.advertencias.push(t);
         }

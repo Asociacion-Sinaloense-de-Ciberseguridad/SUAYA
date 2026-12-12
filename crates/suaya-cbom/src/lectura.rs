@@ -140,7 +140,10 @@ fn relaciones(c: &Value) -> Vec<(String, String)> {
 
 /// Interpreta el texto JSON de un CBOM.
 pub fn leer(texto: &str) -> Result<CbomLeido, String> {
-    let v: Value = serde_json::from_str(texto).map_err(|e| format!("JSON inválido: {e}"))?;
+    let mut v: Value = serde_json::from_str(texto).map_err(|e| format!("JSON inválido: {e}"))?;
+    // El CBOM puede venir de otra parte: nada de lo que dice llega sin limpiar
+    // a la pantalla ni a los reportes.
+    crate::limpiar_json(&mut v);
     if v.get("bomFormat").and_then(Value::as_str) != Some("CycloneDX") {
         return Err("el archivo no es un BOM CycloneDX".into());
     }
@@ -285,7 +288,9 @@ pub fn leer(texto: &str) -> Result<CbomLeido, String> {
         sistemas: propiedades(&meta, "suaya:contexto-sistema")
             .iter()
             .filter_map(|x| serde_json::from_str::<Value>(x).ok())
-            .map(|v| {
+            .map(|mut v| {
+                // Un JSON dentro de un texto trae sus propios escapes.
+                crate::limpiar_json(&mut v);
                 let campo = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
                 SistemaDeclarado {
                     nombre: campo("nombre"),
@@ -299,7 +304,9 @@ pub fn leer(texto: &str) -> Result<CbomLeido, String> {
         excepciones: propiedades(&meta, "suaya:contexto-excepcion")
             .iter()
             .filter_map(|x| serde_json::from_str::<Value>(x).ok())
-            .map(|v| {
+            .map(|mut v| {
+                // Un JSON dentro de un texto trae sus propios escapes.
+                crate::limpiar_json(&mut v);
                 let campo = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
                 ExcepcionDeclarada {
                     id: campo("id"),

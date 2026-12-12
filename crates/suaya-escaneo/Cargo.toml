@@ -28,6 +28,7 @@ ssh-key.workspace = true
 time.workspace = true
 walkdir.workspace = true
 x509-parser.workspace = true
+zeroize.workspace = true
 
 [lints]
 workspace = true
